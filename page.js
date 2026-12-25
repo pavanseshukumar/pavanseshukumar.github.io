@@ -3,7 +3,7 @@
 {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, stage = $('#stage'), panels = $$('.p'), last = panels.length - 1;
-  const PAGE = window.PAGE = { writing: null, moved: -1e9, lights: null, step: 0, local: .5, calm, panels, beat: 0 };
+  const PAGE = window.PAGE = { writing: null, playing: null, moved: -1e9, lights: null, step: 0, local: .5, calm, panels, beat: 0 };
   /* ---------- the start ---------- */
   const html = document.documentElement; setTimeout(() => html.classList.remove('boot'), 80);
   // a refresh plays the opening again from the top; a link to a section, or the back button, goes straight there
@@ -13,7 +13,7 @@
   const pin = $('.pin'); PAGE.view = () => pin.clientHeight || innerHeight; // the height that can be seen, for the words and the wall alike
   PAGE.nameRect = (W = html.clientWidth, h = PAGE.view()) => {
     const t = i => $('.t', panels.at(i)).offsetHeight, pad = tall.matches ? 14 : Math.max(24, Math.min(64, W * .044));
-    if (tall.matches) return [pad, 62, W - pad * 2, Math.max(220, Math.min(W * 1.5, h - 62 - Math.max(t(0), t(-1)) - 60))];
+    if (tall.matches) return [pad, 62, W - pad * 2, Math.max(196, Math.min(W * 1.5, h - 62 - Math.max(t(0), t(-1)) - 60))];
     const w = Math.min(W - pad * 2, (h - 250) * 2.35); return [(W - w) / 2, 84, w, Math.min(h - 250, w / 1.9)];
   };
   const mark = () => { const [x, y, w, h] = PAGE.nameRect(); for (const [k, v] of [['--nx', x], ['--nt', y], ['--nw', w], ['--nh', h], ['--ny', y + h / 2]]) html.style.setProperty(k, v.toFixed(1) + 'px'); };
@@ -53,7 +53,7 @@
     PAGE.local = Math.min(1, (u - starts[k]) / lens[k]); PAGE.moved = performance.now(); roll();
     PAGE.beat = Math.max(0, Math.min(2, Math.floor(PAGE.local * 3))); beats[k].forEach((p, i) => p.classList.toggle('now', i === PAGE.beat));
     if (k === PAGE.step && onScroll.ran) return onKit();
-    if (onScroll.ran && PAGE.writing) PAGE.endWriting();
+    if (onScroll.ran && PAGE.writing) PAGE.endWriting(); PAGE.stopGame?.();
     onScroll.ran = true; PAGE.step = k; if (k) PAGE.lit(); if (!html.classList.contains('live')) html.classList.toggle('mid', k > 0); document.querySelector('.bar').classList.toggle('atop', !k);
     panels.slice(k, k + 3).forEach(p => $$('.strip img', p).forEach(i => i.loading = 'eager')); // fetched just before they are needed
     panels.forEach((el, i) => { el.classList.toggle('on', i === k); el.classList.toggle('up', i > k); el.inert = i !== k; });
@@ -145,6 +145,68 @@
       PAGE.lights = Object.assign([name], { one: name }); const where = [...on.map(m => m.name), ...ALSO[name] ? [ALSO[name]] : []]; tell(name, where.length ? list(where) : 'Part of my wider toolkit');
     };
     onKit = kitTo; kitTo();
+  }
+
+  /* ---------- a round on the wall: three words in one minute ---------- */
+  {
+    const p = $('#play'), clue = $('#clue', p), end = $('#end', p), TIME = 60, WORDS = 3;
+    const CLUES = {
+      BUILD: 'What I do most days', PHONE: 'Pass it around the room', MOVIE: 'The release board is full of these', HABIT: 'Comes before Loop, in an app of mine', PIXEL: 'The smallest dot on a screen', QUERY: 'A question for a database',
+      DEBUG: 'Find out why it broke', CLOUD: 'Where servers live', LOGIN: 'PlayGarage never asks for one', REACT: 'The library behind most of my screens', BOARD: 'Where a week of films is laid out', STACK: 'I work the whole of it',
+      CACHE: 'Keep it close, load it faster', MERGE: 'Two branches become one', GAMES: 'PlayGarage has 35 of them', FRONT: 'The end people see',
+    };
+    const FITS = { DEBUG: ['BUDGE'], CLOUD: ['COULD'], LOGIN: ['LINGO'], REACT: ['TRACE', 'CRATE', 'CATER', 'CARET'], BOARD: ['BROAD'], STACK: ['TACKS'], GAMES: ['MAGES'] }; // the same letters, also a word
+    let bag = [], word = '', mix = [], spots = [], left = 0, round = 0, score = 0, busy = true, was = 0, timers = [], best = 0; try { best = +localStorage.getItem('best-round') || 0; } catch {}
+    const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const later = (f, ms) => timers.push(setTimeout(f, ms)), view = v => p.dataset.now = v, line = (el, head, text) => { el.textContent = ''; const b = document.createElement('b'); b.textContent = head; el.append(b, text); };
+    const low = w => w === 'REACT' ? 'React' : w.toLowerCase();
+    const G = { rows: ['     ', '     ', '     '], glow: Array(15).fill(1), no: -1e9 };
+    function show(lit = 1.5) { // the answer on top, the letters in the middle, the time as five lamps
+      G.rows = [[0, 1, 2, 3, 4].map(i => mix[spots[i]] || '_').join(''), mix.map((c, i) => spots.includes(i) ? ' ' : c).join(''), '•••••'];
+      for (let i = 0; i < 5; i++) { G.glow[i] = spots[i] === undefined ? .75 : lit; G.glow[5 + i] = 1.4; }
+    }
+    const lamps = () => { for (let i = 0; i < 5; i++) G.glow[10 + i] = .06 + Math.max(0, Math.min(1, left / TIME * 5 - i)) * 1.1; };
+    const ask = () => { line(clue, `Word ${round} of ${WORDS}`, CLUES[word]); const s = document.createElement('span'); s.className = 'sr'; s.textContent = `. Letters: ${mix.join(', ')}. Type the word.`; clue.append(s); };
+    function next() {
+      if (round === WORDS) return finish(); round++; word = bag.pop(); do mix = shuffle([...word]); while (mix.join('') === word || FITS[word]?.includes(mix.join('')));
+      spots = []; show(); ask(); busy = true; later(() => busy = false, 450);
+    }
+    function check() {
+      const got = spots.map(i => mix[i]).join(''), ok = got === word || FITS[word]?.includes(got); busy = true;
+      later(() => {
+        if (ok) { score++; show(2.1); PAGE.ripple?.(2); line(clue, 'Yes', got === word ? `The word was ${low(word)}` : `${got[0] + got.slice(1).toLowerCase()} fits too`); later(next, 1150); }
+        else { G.no = performance.now(); line(clue, 'Not that one', CLUES[word]); later(() => { spots = []; show(); busy = false; }, 560); }
+      }, 520);
+    }
+    function finish() {
+      busy = true; timers.forEach(clearTimeout); timers = []; const s = Math.ceil(left), all = score === WORDS;
+      G.rows = (all ? ['GOT', 'ALL', 'THREE'] : left <= 0 && !score ? ['TIME', 'IS', 'UP'] : ['GOT', `${score} OF`, `${WORDS}`]).map(r => r.padEnd(5)); G.glow.fill(1.25); G.over = true; later(() => PAGE.ripple?.(7), 700);
+      const top = all && s > best; if (top) { best = s; try { localStorage.setItem('best-round', s); } catch {} }
+      line(end, all ? 'All three' : `${score} of ${WORDS}`, all ? `You had ${s} second${s === 1 ? '' : 's'} to spare${top ? '. That’s your best yet.' : `. Your best is ${best}.`}` : left <= 0 ? `Time’s up. The last word was ${low(word)}.` : 'Another round has new words.'); view('done');
+    }
+    function tick(t) { // the clock stops while a word is being checked, and while you are on another tab
+      if (PAGE.playing !== G || G.over) return; const dt = Math.min(.1, (t - was) / 1000); was = t; if (!busy) left -= dt; lamps(); if (left <= 0) return finish(); requestAnimationFrame(tick);
+    }
+    PAGE.startGame = () => {
+      if (!html.classList.contains('live')) return; const fresh = Object.keys(CLUES).filter(w => !bag.used?.includes(w)); bag = shuffle(fresh); bag.used = bag.slice(-WORDS);
+      timers.forEach(clearTimeout); timers = []; round = score = 0; left = TIME; G.over = false; G.no = -1e9; PAGE.playing = G; html.classList.add('playing'); view('turn'); next(); timers.forEach(clearTimeout); timers = []; busy = true; later(() => busy = false, 1300); lamps();
+      p.focus({ preventScroll: true }); was = performance.now(); requestAnimationFrame(tick);
+    };
+    PAGE.stopGame = () => { if (!PAGE.playing) return; PAGE.playing = null; timers.forEach(clearTimeout); timers = []; html.classList.remove('playing'); view('ask'); };
+    PAGE.tapBlock = (r, c) => {
+      if (G.over) return PAGE.startGame(); if (busy) return;
+      if (r === 1 && !spots.includes(c)) spots.push(c); else if (r === 0 && spots[c] !== undefined) spots.splice(c, 1); else return;
+      show(); if (spots.length === 5) check();
+    };
+    $('#start').addEventListener('click', PAGE.startGame); $('#again').addEventListener('click', PAGE.startGame); $('#stop').addEventListener('click', PAGE.stopGame);
+    $('#skip').addEventListener('click', () => { // show the word, then go on
+      if (busy) return; busy = true; const rest = [...mix.keys()]; spots = [...word].map(ch => rest.splice(rest.findIndex(i => mix[i] === ch), 1)[0]); show(.8); line(clue, 'Skipped', `The word was ${low(word)}`); later(next, 1500);
+    });
+    addEventListener('keydown', e => {
+      if (!PAGE.playing || G.over || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Escape') return PAGE.stopGame(); if (e.key === 'Backspace') { e.preventDefault(); if (spots.length) PAGE.tapBlock(0, spots.length - 1); return; }
+      if (/^[a-z]$/i.test(e.key)) { const i = mix.findIndex((c, k) => c === e.key.toUpperCase() && !spots.includes(k)); if (i >= 0) PAGE.tapBlock(1, i); }
+    });
   }
 
   const copy = $('#copy');

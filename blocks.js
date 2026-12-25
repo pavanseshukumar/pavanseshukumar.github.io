@@ -21,16 +21,17 @@
     ...[
       ['#b5142b', 'movie', ['WEEK', 'OR', 'MONTH'], '#ff4456'], ['#ffc91f', 'play', ['PASS', 'THE', 'PHONE'], '#ffc629'], ['#e2d6c3', 'mithi', ['SHE', 'RUNS', 'IT'], '#ffcf8f'],
       ['#1b3a57', 'habit', ['NO', 'SCORE', 'KEPT'], '#ff7d66'], ['#2ccabb', 'common', ['SAME', 'FACES', 'AGAIN'], '#2fdcd0'],
-    ].flatMap(([color, show, rows, tint]) => [{ kind: 'plain', color, show }, { kind: 'plain', color }, text(...rows, { tint, gain: 1.25, beats: true, beat: 0 })]),
+    ].flatMap(([color, show, rows, tint]) => [{ kind: 'plain', color, show }, { kind: 'plain', color }, text(...rows, { tint, gain: 1.25, beats: true, beat: 0 }), ...show === 'play' ? [text('PLAY', 'A', 'ROUND', { tint, gain: 1.25, start: true })] : []]),
     // client work: a device where there are real screens to show, and a light of its own colour where there are not
     { kind: 'plain', color: '#4f2f8c', show: 'happily' }, { kind: 'plain', color: '#4f2f8c' }, text('AI', 'SETS', 'EXAMS', { tint: '#ab88ff', gain: 1.5 }),
     { kind: 'plain', color: '#e0842a', show: 'fitness' }, { kind: 'plain', color: '#e0842a' },
     text('2014', '2018', '2026', { hot: 0 }), text('2014', '2018', '2026', { hot: 1 }), text('2014', '2018', '2026', { hot: 2 }),
     text('LET’S', 'BUILD', 'YOURS', { at: 'name' }),
+    text('', '', '', { tint: '#ffc629', game: true }), // the round itself; page.js says what is on each block and how bright it is
     text('TYPE', 'YOUR', 'NAME', { at: 'name', live: true }), // whatever a visitor types
     text('', '', '', { at: 'name' }), // blank: how the blocks stand before the light comes on
   ];
-  const BLANK = STATES.length - 1, WRITE = BLANK - 1, stepNow = () => PAGE.writing ? WRITE : PAGE.step, cols = n => STATES[n].grid?.[0] || COLS, rows = n => STATES[n].grid?.[1] || ROWS;
+  const BLANK = STATES.length - 1, WRITE = BLANK - 1, GAME = BLANK - 2, stepNow = () => PAGE.writing ? WRITE : PAGE.playing ? GAME : PAGE.step, cols = n => STATES[n].grid?.[0] || COLS, rows = n => STATES[n].grid?.[1] || ROWS;
   const same = (a, b) => { const p = STATES[a], q = STATES[b]; return p && q && p.kind === q.kind && (p.kind === 'plain' ? p.color === q.color : p.kind === 'text' && p.rows.join() === q.rows.join()); };
 
   /* ================= renderer ================= */
@@ -70,11 +71,15 @@
   function flat(w, h, r) { const g = new T.ShapeGeometry(round(w, h, r), 8), p = g.attributes.position, uv = []; for (let i = 0; i < p.count; i++) uv.push(p.getX(i) / w + .5, p.getY(i) / h + .5); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); return g; }
   const faceOf = A => cache['f' + A] ??= flat(1 - BEV * 1.5, A - BEV * 1.5, .045);
   // A block with a letter cut out of it, in the proportion that suits the block.
+  const SHAPES = { // drawn in the letters' own units: 1000 is the height of a capital
+    '_': r => { const w = r * 420; return [['M', -w, 0], ['L', w, 0], ['L', w, 105], ['L', -w, 105], ['L', -w, 0]]; },
+    '•': () => { const out = [], R = 200, n = 12, at = (a, q) => [Math.cos(a) * q, 500 + Math.sin(a) * q]; for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, s = Math.PI / n; out.push(i ? ['Q', ...at(a - s, R / Math.cos(s)), ...at(a, R)] : ['M', ...at(a, R)]); } return out; },
+  };
   function letterOf(ch, A) {
     const id = ch + A; if (cache[id]) return cache[id];
     // One scale for every letter: nothing is stretched, so all strokes stay equally thick.
     const h = Math.min(.74 * A, .745 / LETTERS[0].r), want = .745 / h; let set = LETTERS[0]; for (const m of LETTERS) if (Math.abs(m.r - want) < Math.abs(set.r - want)) set = m;
-    const path = set.g[ch], k = Math.min(h, .745 / set.r) / 1000; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const s of path) for (let i = 1; i < s.length; i += 2) { x0 = Math.min(x0, s[i]); x1 = Math.max(x1, s[i]); y0 = Math.min(y0, s[i + 1]); y1 = Math.max(y1, s[i + 1]); }
+    const path = set.g[ch] || SHAPES[ch](set.r), k = Math.min(h, .745 / set.r) / 1000; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const s of path) for (let i = 1; i < s.length; i += 2) { x0 = Math.min(x0, s[i]); x1 = Math.max(x1, s[i]); y0 = Math.min(y0, s[i + 1]); y1 = Math.max(y1, s[i + 1]); }
     const cx = (x0 + x1) / 2, mid = '+-'.includes(ch) ? (y0 + y1) / 2 : 500, X = v => (v - cx) * k, Y = v => (v - mid) * k;
     const loops = []; let cur;
     for (const s of path) { if (s[0] === 'M') loops.push((cur = new T.Path()).moveTo(X(s[1]), Y(s[2])) && cur); else if (s[0] === 'L') cur.lineTo(X(s[1]), Y(s[2])); else if (s[0] === 'Q') cur.quadraticCurveTo(X(s[1]), Y(s[2]), X(s[3]), Y(s[4])); }
@@ -239,7 +244,7 @@
   function places() { // a rectangle in CSS pixels for every step
     const h = PAGE.view(), pad = small ? 14 : clamp(W * .044, 24, 64), bleed = [-W * .03, -h * .03, W * 1.06, h * 1.06], photo = TEX.pavan?.ratio || .753;
     const text = PAGE.panels.map(p => p.querySelector('.t').offsetHeight), years = Math.max(...PAGE.panels.map((_, i) => STATES[i].hot === undefined ? 0 : text[i]));
-    return STATES.map((st, i) => {
+    const all = STATES.map((st, i) => {
       if (st.kind === 'plain') return bleed; const own = st.hot === undefined ? text[i] ?? text[0] : years;
       let r; if (st.live && small) { const top = PAGE.writing ? PAGE.writing.getBoundingClientRect().bottom + 14 : 150, seen = Math.min(PAGE.keys?.() ? h * .57 : h, window.visualViewport?.height || h); // stay above the phone's keyboard, which a framed page cannot measure
         return [pad, top, W - pad * 2, clamp(seen - top - 16, 150, W * 1.35)]; }
@@ -247,7 +252,7 @@
       else if (small) r = [pad, 62, W - pad * 2, clamp(h - own - (st.kind === 'words' ? 92 : 40), 200, W * (st.kind === 'words' ? 1.32 : 1.45))]; else r = [W * .43, 88, W * .57 - pad, h - 88 - Math.max(70, h * .1)];
       if (st.kind === 'image') { const hh = Math.min(r[3], r[2] / photo), ww = hh * photo; r = [r[0] + (r[2] - ww) * (small ? .5 : .62), r[1] + (small ? (r[3] - hh) / 2 : 0), ww, hh]; }
       return r;
-    });
+    }); all[GAME] = all[STATES.findIndex(s => s.start)]; return all;
   }
   const rectOf = n => (wants ||= places())[n], shapeOf = n => { const w = rectOf(n); return Math.round(clamp((w[3] / rows(n)) / (w[2] / cols(n)), .3, 2.3) * 20) / 20; };
 
@@ -259,10 +264,11 @@
   document.querySelector('.pin').addEventListener('pointerdown', e => { if (e.target.closest('a,button')) return; hand.down = true; hand.dx = hand.x = e.clientX; hand.y = e.clientY; hand.moved = 0; hand.t = e.timeStamp; hand.until = performance.now() + (e.pointerType === 'mouse' ? 1e9 : 2600); });
   addEventListener('pointerup', e => { if (hand.down && hand.moved < 8 && e.timeStamp - hand.t < 500) tap(e.clientX, e.clientY); hand.down = false; }); addEventListener('pointercancel', () => hand.down = false);
   function hit(x, y) { ptr.set(x / W * 2 - 1, 1 - y / H * 2); ray.setFromCamera(ptr, camera); const o = ray.intersectObjects(blocks.map(b => b.g), true)[0]; if (!o) return null; let g = o.object; while (g.parent !== wall) g = g.parent; return blocks.find(b => b.g === g); }
+  PAGE.ripple = i => { const b = blocks[i]; rings.push({ x: b.x, y: b.y, t: 0 }); wake(); };
   const pick = b => PAGE.said(STATES[PAGE.step].words[b.i]); let litFor = null; // page.js answers with the names to light
   function tap(x, y) {
     const s = SHOW[STATES[PAGE.step].show]; if (s) { ptr.set(x / W * 2 - 1, 1 - y / H * 2); ray.setFromCamera(ptr, camera); if (ray.intersectObject(s.g, true).length) PAGE.goTo(PAGE.step + 1); return; }
-    const b = hit(x, y); if (!b) return; rings.push({ x: b.x, y: b.y, t: 0 }); wake();
+    const b = hit(x, y); if (!b) return; if (PAGE.playing) { wake(); return PAGE.tapBlock(b.r, b.c); } if (STATES[stepNow()].start) return PAGE.startGame(); rings.push({ x: b.x, y: b.y, t: 0 }); wake();
     if (STATES[stepNow()].kind === 'words') pick(b); else if (STATES[stepNow()].beats) PAGE.goBeat(b.r);
   }
 
@@ -285,7 +291,7 @@
     size(); time += dt; born += dt; L.time.value = time;
     if (intro.on && (stepNow() !== 0 || born > 3.1)) { intro.on = false; PAGE.lit(); } if (!intro.on && intro.k) intro.k = born > 3 ? 0 : near(intro.k, 0, 11, dt); // scrolling on ends it at once
     if (intro.on && !intro.sealed && born > 1.24) { intro.sealed = true; rings.push({ x: blocks[7].x, y: blocks[7].y, t: 0 }); } if (intro.on && born > FLIPS + .3) PAGE.lit();
-    const n = stepNow(), st = STATES[n], full = st.kind === 'plain';
+    if (PAGE.playing) STATES[GAME].rows = PAGE.playing.rows; const n = stepNow(), st = STATES[n], full = st.kind === 'plain';
     if (st.beats && st.beat !== PAGE.beat) { if (PAGE.beat > st.beat && !calm) { const b = blocks[PAGE.beat * COLS + 2]; rings.push({ x: b.x, y: b.y, t: 0 }); } st.beat = PAGE.beat; } // the next row lights up with a ripple
     // the wall eases to its place
     const w = rectOf(n), gc = cols(n), gr = rows(n), tw = w[2] / gc / U, th = w[3] / gr / U; for (let i = 0; i < 4; i++) R[i] = first ? w[i] : near(R[i], w[i], 5.5, dt);
@@ -308,7 +314,7 @@
       if (b.now < 0) { b.now = intro.on ? BLANK : n; dress(b.front, b, b.now); }
       if (b.next < 0 && b.now !== n && same(b.now, n)) { b.now = b.front.state = n; } // same face: only the light moves
       if (b.next < 0 && b.now !== n && (b.now !== BLANK || born > FLIPS || !intro.on)) { flip(b, n, goDir); if (intro.on) b.wait = b.c * .1 + b.r * .13; }
-      if (st.live && b.next < 0 && b.now === n && b.front.ch !== st.rows[b.r][b.c]) flip(b, n, 1, true); // a new letter was typed
+      if ((st.live || st.game) && b.next < 0 && b.now === n && b.front.ch !== st.rows[b.r][b.c]) flip(b, n, 1, true); // a new letter was typed
       let turn = 0, out = 0;
       if (b.next >= 0) {
         if (b.wait > 0) b.wait -= dt; else { b.t += dt / (calm ? .01 : b.quick ? .5 : .85); }
@@ -321,8 +327,9 @@
       let wave = 0; for (const r of rings) { const d = Math.hypot(b.x - r.x, b.y - r.y) / cu, u = r.t * 6 - d; if (u > 0) wave += Math.sin(Math.min(u, 6.28) * 1.6) * Math.exp(-u * .75) * .42; }
       const rest = calm ? 0 : Math.sin(time * .9 + b.c * .8 + b.r * 1.3) * .025 * pull * (1 - Math.max(joined.photo, joined.wall)), tz = (-press * .2 + rest + wave * pull + out * .9 + Math.max(0, b.pick) * .16) * cu; b.z = near(b.z, tz, 14, dt); b.rx = near(b.rx, -dy / cu * press * .2, 10, dt); b.ry = near(b.ry, dx / cu * press * (gc < 5 ? .1 : .24), 10, dt);
       const p = b.from, fly = intro.k ? Math.pow(1 - clamp((born - p.at) / .92, 0, 1), 2.6) * intro.k : 0; // how far it still is from its place
-      b.g.position.set(b.x + p.x * cw * 1.7 * fly, b.y + p.y * chh * 1.5 * fly, b.z + p.z * D * fly); b.g.scale.set(sx, sx, sx); b.g.rotation.set(b.rx + (b.axis ? turn * Math.PI * -b.dir : 0) + p.rx * fly, b.ry + (b.axis ? 0 : turn * Math.PI * b.dir) + p.ry * fly, p.rz * fly);
-      for (const f of [b.front, b.back]) { if (f.state < 0) continue; const s = STATES[f.state], tall = (b.h - gap * b.w) / (f.A * sx); f.body.scale.y = f.glow.scale.y = f.print.scale.y = tall; const pw = (s.beats ? b.r <= s.beat : s.hot === undefined || s.hot === b.r) ? s.gain || 1 : .1; f.pow = near(f.pow, pw, 6, dt); f.body.material.uni.uPow.value = f.glow.material.uniforms.uPow.value = f.print.material.uniforms.uPow.value = f.pow; }
+      const no = st.game && b.r === 0 ? (performance.now() - PAGE.playing.no) / 1000 : 9, shake = no < .6 ? Math.sin(no * 44) * Math.exp(-no * 6) * .13 * cu : 0; // a wrong word shakes its head
+      b.g.position.set(b.x + shake + p.x * cw * 1.7 * fly, b.y + p.y * chh * 1.5 * fly, b.z + p.z * D * fly); b.g.scale.set(sx, sx, sx); b.g.rotation.set(b.rx + (b.axis ? turn * Math.PI * -b.dir : 0) + p.rx * fly, b.ry + (b.axis ? 0 : turn * Math.PI * b.dir) + p.ry * fly, p.rz * fly);
+      for (const f of [b.front, b.back]) { if (f.state < 0) continue; const s = STATES[f.state], tall = (b.h - gap * b.w) / (f.A * sx); f.body.scale.y = f.glow.scale.y = f.print.scale.y = tall; const pw = s.game ? PAGE.playing?.glow[b.i] ?? 1 : (s.beats ? b.r <= s.beat : s.hot === undefined || s.hot === b.r) ? s.gain || 1 : .1; f.pow = near(f.pow, pw, 6, dt); f.body.material.uni.uPow.value = f.glow.material.uniforms.uPow.value = f.print.material.uniforms.uPow.value = f.pow; }
       b.pick = near(b.pick, b.want || 0, 9, dt); b.front.print.material.uniforms.uPick.value = b.pick;
     }
     burst = near(burst, turning[0], 8, dt); behind.position.set(cx, cy, -.75); { // inside a lone wall the light dies away just before the edge; behind the wide wall it runs on past it
@@ -389,7 +396,7 @@
   for (const m of [down, up, shaft, finish]) { sheet.material = m; renderer.compile(post, flatCam); }
   for (const k in SHOW) SHOW[k].parts.forEach(p => p.film.uniforms.uMap.value = white);
   await Promise.race([Promise.all([face, warm(wall, behind, dust, floor)]), wait(4000)]);
-  window.wall3d = { frame, renderer, blocks, STATES, hand, intro, get D() { return D; }, get born() { return born; }, set born(v) { born = v; } };
+  window.wall3d = { frame, renderer, camera, blocks, STATES, hand, intro, get D() { return D; }, get born() { return born; }, set born(v) { born = v; } };
   frame(.016); document.documentElement.classList.remove('flat'); document.documentElement.classList.add('live');
   document.fonts.ready.then(() => wants = null); face.then(() => STATES.forEach(st => { for (const k in st) if (k.startsWith('sheet')) delete st[k]; }));
   (async () => { // the picture for this section first, then the photo, then the rest in page order
@@ -403,6 +410,7 @@
       PAGE.pictures = (PAGE.pictures || 0) + 1; wake(); await wait(16);
     }
     warm(world);
+    for (const ch of '_•ABCDEFGHILMNOPQRSTUVXY0123') { await wait(40); letterOf(ch, shapeOf(GAME)); } // the round's letters, cut before they are needed
   })();
   if (window.stillScene) return;
   // full speed while anything moves, half when the page rests; and if the phone struggles, draw fewer pixels
