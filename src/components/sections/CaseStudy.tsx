@@ -32,7 +32,7 @@ export function CaseStudy({ project }: { project: Project }) {
       <div className="gutter">
         <Reveal>
           <Link
-            href="/#work"
+            href="/classic/#work"
             data-cursor="link"
             className="label group inline-flex items-center gap-2 text-muted transition-colors hover:text-ink"
           >
