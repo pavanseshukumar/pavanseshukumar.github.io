@@ -23,8 +23,8 @@
       ['#1b3a57', 'habit', ['NO', 'SCORE', 'KEPT'], '#ff7d66'], ['#2ccabb', 'common', ['SAME', 'FACES', 'AGAIN'], '#2fdcd0'],
     ].flatMap(([color, show, rows, tint]) => [{ kind: 'plain', color, show }, { kind: 'plain', color }, text(...rows, { tint, gain: 1.25, beats: true, beat: 0 }), ...show === 'play' ? [text('PLAY', 'A', 'ROUND', { tint, gain: 1.25, start: true })] : []]),
     // client work: a device where there are real screens to show, and a light of its own colour where there are not
-    { kind: 'plain', color: '#4f2f8c', show: 'happily' }, { kind: 'plain', color: '#4f2f8c' }, text('AI', 'SETS', 'EXAMS', { tint: '#ab88ff', gain: 1.5 }),
-    { kind: 'plain', color: '#e0842a', show: 'fitness' }, { kind: 'plain', color: '#e0842a' },
+    { kind: 'plain', color: '#4f2f8c', show: 'happily' }, { kind: 'plain', color: '#4f2f8c' },
+    { kind: 'plain', color: '#e0842a', show: 'fitness' }, { kind: 'plain', color: '#e0842a' }, text('AI', 'SETS', 'EXAMS', { tint: '#ab88ff', gain: 1.5 }),
     text('2014', '2018', '2026', { hot: 0 }), text('2014', '2018', '2026', { hot: 1 }), text('2014', '2018', '2026', { hot: 2 }),
     text('LET’S', 'BUILD', 'YOURS', { at: 'name' }),
     text('', '', '', { tint: '#ffc629', game: true }), // the round itself; page.js says what is on each block and how bright it is
