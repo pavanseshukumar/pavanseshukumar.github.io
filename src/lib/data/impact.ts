@@ -1,6 +1,6 @@
 /*
  * The IMPACT interlude — one figure at a time, in narrative order:
- * experience → scale → users → quality → reliability → future.
+ * experience → scale → future.
  *
  * PROVENANCE — every figure here is already stated in projects.ts or derived
  * from the career dates. Nothing is added, rounded or invented for the sake
@@ -39,24 +39,6 @@ export const impact = {
       suffix: "+",
       label: ["Downloads"],
       source: from("happily-health"),
-    },
-    {
-      figure: "1,000",
-      suffix: "+",
-      label: ["Active users"],
-      source: from("amc-ladder"),
-    },
-    {
-      figure: "35",
-      suffix: "%",
-      label: ["Fewer", "production errors"],
-      source: from("credr"),
-    },
-    {
-      figure: "99.9",
-      suffix: "%",
-      label: ["Uptime at peak"],
-      source: from("myclnq"),
     },
     /* The one entry that is not a measurement — the sequence has to land. */
     {

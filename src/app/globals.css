@@ -909,24 +909,7 @@
   }
 }
 
-/* ---- 02 AMC Ladder ---- */
-
-.ladder-trace {
-  stroke-dasharray: 100;
-  animation: ladder-trace 6s ease-in-out infinite;
-}
-
-@keyframes ladder-trace {
-  0% {
-    stroke-dashoffset: 100;
-  }
-  55%,
-  100% {
-    stroke-dashoffset: 0;
-  }
-}
-
-/* ---- 03 / 05 the mobile products ---- */
+/* ---- 02 the mobile product ---- */
 
 .mobile-sweep {
   animation: mobile-sweep 5s ease-in-out infinite;
@@ -960,45 +943,6 @@
   100% {
     box-shadow: 0 0 0 0 transparent;
     opacity: 1;
-  }
-}
-
-/* ---- 04 CredR ---- */
-
-.market-tile {
-  animation: market-tile 6s ease-in-out infinite;
-}
-
-/* A handful of live listings against the rest of the surface. */
-.market-tile[data-live="true"] {
-  border-color: var(--color-accent);
-  opacity: 0.75;
-}
-
-@keyframes market-tile {
-  0%,
-  100% {
-    border-color: var(--color-line);
-  }
-  50% {
-    border-color: var(--color-line-soft);
-  }
-}
-
-.market-step {
-  transform-origin: left center;
-  animation: market-step 4.5s ease-in-out infinite;
-}
-
-@keyframes market-step {
-  0%,
-  100% {
-    transform: scaleX(0.25);
-    background-color: var(--color-line);
-  }
-  50% {
-    transform: scaleX(1);
-    background-color: var(--color-accent);
   }
 }
 

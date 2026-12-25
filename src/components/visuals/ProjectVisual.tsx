@@ -139,67 +139,7 @@ function AssessVisual({ phase = 0 }: { phase?: number }) {
 }
 
 /* ------------------------------------------------------------------ *
- * 02 — AMC Ladder: progress, climbing
- * ------------------------------------------------------------------ */
-
-function AnalyticsVisual() {
-  /*
-   * A ladder: eight evenly spaced rungs, and a trace that climbs them. The
-   * dots sit *on* the rungs, so the two are one drawing rather than two
-   * overlaid scales. The viewBox is wide so the plate fills without a
-   * non-uniform scale turning the nodes into ellipses.
-   */
-  const rungs = 8;
-  const y = (step: number) => 88 - step * 10;
-  const x = (step: number) => 16 + step * 18;
-
-  return (
-    <Plate label="Progress" className="h-full w-full">
-      <svg viewBox="0 0 160 100" className="h-full w-full" aria-hidden>
-        {Array.from({ length: rungs }, (_, step) => (
-          <line
-            key={step}
-            x1={10}
-            x2={150}
-            y1={y(step)}
-            y2={y(step)}
-            stroke="currentColor"
-            className="text-line"
-            strokeWidth={0.4}
-          />
-        ))}
-
-        <polyline
-          points={Array.from({ length: rungs }, (_, step) =>
-            `${x(step)},${y(step)}`,
-          ).join(" ")}
-          fill="none"
-          stroke="var(--color-accent)"
-          strokeWidth={0.9}
-          className="ladder-trace"
-          pathLength={100}
-        />
-
-        {Array.from({ length: rungs }, (_, step) => {
-          const last = step === rungs - 1;
-          return (
-            <circle
-              key={`n${step}`}
-              cx={x(step)}
-              cy={y(step)}
-              r={last ? 2.2 : 1.1}
-              fill={last ? "var(--color-accent)" : "currentColor"}
-              className={last ? "" : "text-muted"}
-            />
-          );
-        })}
-      </svg>
-    </Plate>
-  );
-}
-
-/* ------------------------------------------------------------------ *
- * 03 / 05 — the two mobile products, on different rhythms
+ * 02 — Happily Health: the mobile product
  * ------------------------------------------------------------------ */
 
 function DeviceVisual({
@@ -254,48 +194,7 @@ function DeviceVisual({
 }
 
 /* ------------------------------------------------------------------ *
- * 04 — CredR: a storefront over an operations layer
- * ------------------------------------------------------------------ */
-
-function MarketplaceVisual() {
-  return (
-    <div className={cn(FRAME, "grid h-full w-full grid-rows-2")}>
-      {/* Each band clips its own content: the tile grid is sized by its
-          column count and would otherwise spill into the operations rows. */}
-      <div className="relative min-h-0 overflow-hidden border-b border-line p-4">
-        <p className="label text-muted">Marketplace</p>
-        <div className="mt-4 grid grid-cols-8 gap-1.5">
-          {Array.from({ length: 16 }, (_, index) => (
-            <span
-              key={index}
-              className="market-tile aspect-square border border-line"
-              data-live={index % 7 === 3 ? "true" : undefined}
-              style={{ animationDelay: `${index * 0.11}s` }}
-            />
-          ))}
-        </div>
-      </div>
-      <div className="relative min-h-0 overflow-hidden p-4">
-        <p className="label text-muted">Dealer operations</p>
-        <ul className="mt-4 flex flex-col gap-2">
-          {["Intake", "Pricing", "Listing", "Handover"].map((step, index) => (
-            <li key={step} className="label flex items-center gap-3 text-ink/60">
-              <span className="w-20 shrink-0">{step}</span>
-              <span
-                aria-hidden
-                className="market-step h-px flex-1 bg-line"
-                style={{ animationDelay: `${index * 0.5}s` }}
-              />
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ *
- * 06 — JS Fitness Coach: a schedule, one slot taken
+ * 03 — JS Fitness Coach: a schedule, one slot taken
  * ------------------------------------------------------------------ */
 
 function BookingVisual() {
@@ -366,8 +265,6 @@ export function ProjectVisual({
     switch (type) {
       case "assess":
         return <AssessVisual phase={phase} />;
-      case "analytics":
-        return <AnalyticsVisual />;
       case "mobile":
         return (
           <DeviceVisual
@@ -375,16 +272,6 @@ export function ProjectVisual({
             rows={["Authentication", "Programs", "Tracking", "Profile"]}
           />
         );
-      case "care":
-        return (
-          <DeviceVisual
-            label="Care"
-            rows={["Find a clinic", "Book", "Records", "Family"]}
-            pulse
-          />
-        );
-      case "marketplace":
-        return <MarketplaceVisual />;
       case "booking":
         return <BookingVisual />;
     }

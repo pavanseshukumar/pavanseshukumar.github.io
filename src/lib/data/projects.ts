@@ -11,18 +11,13 @@
  * been written yet the field is simply absent, and the page renders one fewer
  * section rather than a paragraph nobody wrote.
  *
- * `links` holds only addresses that still open. AMC Ladder, CredR and MyCLNQ
- * lost theirs in December 2026: the first two sites no longer resolve, and
- * the third is no longer found on Google Play.
+ * `links` holds only addresses that still open.
  */
 
 /** Selects the generated composition in components/visuals/ProjectVisual.tsx. */
 export type ProjectVisual =
   | "assess"
-  | "analytics"
   | "mobile"
-  | "marketplace"
-  | "care"
   | "booking";
 
 /** A measured outcome. `value` is display text — never re-derived or rounded. */
@@ -176,46 +171,6 @@ export const projects: readonly Project[] = [
   },
   {
     id: "02",
-    slug: "amc-ladder",
-    title: "AMC Ladder",
-    subtitle: "Exam preparation platform",
-    kicker: "Product scale",
-    description:
-      "A scalable exam preparation platform for the AMC CAT, with test management, analytics, real-time progress tracking and subscription payments.",
-    technologies: ["Next.js", "Tailwind CSS", "Node.js", "Razorpay"],
-    role: "Full-stack",
-    impact: [
-      { value: "1,000+", label: "Active users" },
-      { value: "~40%", label: "Performance improvement" },
-      { value: "20%", label: "More successful transactions" },
-    ],
-    highlights: [
-      "Architected and launched a scalable exam preparation platform for AMC CAT.",
-      "Onboarded 1,000+ active users within the first 3 months.",
-      "Improved application performance by approximately 40%.",
-      "Built optimized Next.js rendering architecture.",
-      "Built Tailwind-based UI architecture.",
-      "Developed Node.js backend services.",
-      "Implemented test management.",
-      "Implemented analytics.",
-      "Implemented real-time progress tracking.",
-      "Built detailed performance reports.",
-      "Built analytics dashboards.",
-      "Integrated Razorpay payment gateway.",
-      "Enabled secure subscription workflows.",
-      "Improved successful transactions by approximately 20%.",
-      "Used AI-assisted development workflows for debugging, boilerplate generation and feature implementation.",
-    ],
-    visualType: "analytics",
-    featured: false,
-    links: [],
-    caseStudy: {
-      overview:
-        "A scalable exam preparation platform for the AMC CAT, launched and grown to 1,000+ active users in its first three months.",
-    },
-  },
-  {
-    id: "03",
     slug: "happily-health",
     title: "Happily Health",
     subtitle: "Health & wellness mobile platform",
@@ -255,78 +210,7 @@ export const projects: readonly Project[] = [
     },
   },
   {
-    id: "04",
-    slug: "credr",
-    title: "CredR",
-    subtitle: "Used bike & scooter marketplace",
-    kicker: "Marketplace / operations",
-    description:
-      "A large React.js marketplace, stabilised and extended — plus the internal dealer management tool that took the manual work out of running it.",
-    technologies: ["React.js", "Node.js", "REST APIs"],
-    role: "Full-stack",
-    impact: [
-      { value: "35%", label: "Fewer production errors" },
-      { value: "15 hrs", label: "Saved per week" },
-      { value: "15%", label: "Daily active user growth" },
-    ],
-    highlights: [
-      "Stabilized and enhanced a large React.js marketplace platform.",
-      "Reduced production errors by 35%.",
-      "Improved user retention.",
-      "Built an internal dealer management tool using React.js and Node.js.",
-      "Automated operational workflows.",
-      "Saved approximately 15 hours per week for the operations team.",
-      "Collaborated with backend, product and design teams.",
-      "Contributed to a 15% increase in daily active users.",
-      "Improved API integrations.",
-      "Improved frontend performance.",
-      "Improved cross-device user experience.",
-    ],
-    visualType: "marketplace",
-    featured: false,
-    links: [],
-    caseStudy: {
-      overview:
-        "A used two-wheeler marketplace: platform stability on the storefront, and an internal dealer tool behind it.",
-    },
-  },
-  {
-    id: "05",
-    slug: "myclnq",
-    title: "MyCLNQ",
-    subtitle: "Family healthcare application",
-    kicker: "Healthcare / mobile",
-    description:
-      "Appointment booking, clinic discovery and medical records for a household, on React Native over Node.js services.",
-    technologies: ["React Native", "Node.js"],
-    role: "Mobile engineer",
-    impact: [
-      { value: "25%", label: "Lower average wait time" },
-      { value: "4.0★", label: "Google Play rating" },
-      { value: "99.9%", label: "Uptime at peak" },
-    ],
-    highlights: [
-      "Developed appointment booking.",
-      "Developed clinic locator.",
-      "Reduced average user wait time by 25%.",
-      "Designed accessible and responsive UI components.",
-      "Contributed to a 4.0★ Google Play rating.",
-      "Integrated React Native application with Node.js backend services.",
-      "Implemented appointment scheduling.",
-      "Integrated medical records functionality.",
-      "Maintained 99.9% uptime during peak usage.",
-      "Collaborated with backend teams to ensure reliable API communication.",
-    ],
-    visualType: "care",
-    featured: false,
-    links: [],
-    caseStudy: {
-      overview:
-        "A family healthcare application: booking, clinic discovery and records, held to 99.9% uptime at peak.",
-    },
-  },
-  {
-    id: "06",
+    id: "03",
     slug: "js-fitness-coach",
     title: "JS Fitness Coach",
     subtitle: "Personal trainer booking platform",
@@ -405,6 +289,6 @@ export const work = {
   title: ["Things", "I've", "built."],
   /** The one word that resolves to accent. */
   titleAccent: "built.",
-  note: "An assessment platform, three web products and two mobile apps.",
+  note: "An assessment platform, a wellness app and a booking site.",
   outro: { kicker: "Next", index: "06", title: "Impact" },
 } as const;

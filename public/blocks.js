@@ -16,15 +16,15 @@
     { kind: 'image', tex: 'pavan', tint: WHITE },
     // each row of tools is one layer: the screens, the server, and what keeps it running. The words come from the page.
     { kind: 'words', tint: LIME, grid: [3, 5], words: [...document.querySelectorAll('#tools .tools li')].map(li => li.textContent) },
-    text('8 YRS', '100K+', '40%', { tint: LIME, gain: 1.15, beats: true, beat: 0 }),
+    text('8 YRS', '100K+', 'LED 4', { tint: LIME, gain: 1.15, beats: true, beat: 0 }),
     // each project: its device on a clean wall, the same wall left clear for its screens, then the decision behind it, one row at a time
     ...[
       ['#b5142b', 'movie', ['WEEK', 'OR', 'MONTH'], '#ff4456'], ['#ffc91f', 'play', ['PASS', 'THE', 'PHONE'], '#ffc629'], ['#e2d6c3', 'mithi', ['SHE', 'RUNS', 'IT'], '#ffcf8f'],
       ['#1b3a57', 'habit', ['NO', 'SCORE', 'KEPT'], '#ff7d66'], ['#2ccabb', 'common', ['SAME', 'FACES', 'AGAIN'], '#2fdcd0'],
     ].flatMap(([color, show, rows, tint]) => [{ kind: 'plain', color, show }, { kind: 'plain', color }, text(...rows, { tint, gain: 1.25, beats: true, beat: 0 })]),
     // client work: a device where there are real screens to show, and a light of its own colour where there are not
-    text('AI', 'SETS', 'EXAMS', { tint: '#ab88ff', gain: 1.5 }), { kind: 'plain', color: '#4f2f8c', show: 'happily' }, { kind: 'plain', color: '#4f2f8c' },
-    text('1000+', 'USERS', '', { tint: '#55b4ff', gain: 1.35 }), { kind: 'plain', color: '#e0842a', show: 'fitness' }, { kind: 'plain', color: '#e0842a' },
+    { kind: 'plain', color: '#4f2f8c', show: 'happily' }, { kind: 'plain', color: '#4f2f8c' }, text('AI', 'SETS', 'EXAMS', { tint: '#ab88ff', gain: 1.5 }),
+    { kind: 'plain', color: '#e0842a', show: 'fitness' }, { kind: 'plain', color: '#e0842a' },
     text('2014', '2018', '2026', { hot: 0 }), text('2014', '2018', '2026', { hot: 1 }), text('2014', '2018', '2026', { hot: 2 }),
     text('LET’S', 'BUILD', 'YOURS', { at: 'name' }),
     text('TYPE', 'YOUR', 'NAME', { at: 'name', live: true }), // whatever a visitor types

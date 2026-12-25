@@ -130,7 +130,7 @@
   {
     const kit = panels.findIndex(p => p.id === 'tools'), told = $('.said', panels[kit]), ask = told.textContent;
     const made = $$('.made li', panels[kit]).map(li => ({ li, name: $('button', li).textContent, line: $('span', li).textContent, uses: $('span', li).textContent.split(/, | and /) })), more = made.length - 1;
-    const ALSO = { 'CI/CD': 'This site: each change goes live through GitHub Actions', 'TypeScript': 'web apps at AspireInfolabs', 'REST APIs': 'eight years of web apps at AspireInfolabs' };
+    const ALSO = { 'CI/CD': 'This site: each change goes live through GitHub Actions', 'TypeScript': 'web apps at AspireInfolabs', 'Node.js': 'web apps at AspireInfolabs', 'REST APIs': 'eight years of web apps at AspireInfolabs' };
     const list = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.at(-1) : a[0];
     const tell = (name, line) => { told.textContent = ''; const b = document.createElement('b'); b.textContent = name; told.append(b, line + '.'); };
     let project = null;
