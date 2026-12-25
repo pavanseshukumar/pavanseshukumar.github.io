@@ -128,6 +128,9 @@ html:not(.js) .said,.flat .said{display:none}
   .js:not(.flat) .made button::before{content:"";position:absolute;left:-16px;top:50%;width:7px;height:7px;margin-top:-3px;border-radius:2px;background:var(--lime);box-shadow:0 0 10px var(--lime);scale:0;transition:scale .4s var(--ease)}
   .js:not(.flat) .made button:hover{opacity:1}.js:not(.flat) .made .now button{opacity:1;color:var(--lime)}.js:not(.flat) .made .now button::before{scale:1}
 }
+/* With a finger, the first flick from the top stops at the photo. Then .free comes on (page.js) and nothing holds the page. */
+.hold{display:none}
+@media(hover:none) and (pointer:coarse){.js:not(.free){scroll-snap-type:y proximity}.js .stage{position:relative}.js .hold{display:block;position:absolute;left:0;top:var(--hold,-9999px);width:1px;height:1px;scroll-snap-align:start;scroll-snap-stop:always}}
 /* With script on, every panel shares one pinned screen; the blocks change behind it. */
 /* As tall as what can be seen right now: a phone's address bar comes and goes. blocks.js measures this same box. */
 .js .pin{position:sticky;top:0;height:100vh;height:100svh;height:100dvh;overflow:hidden;transition:height .35s var(--ease)}
@@ -217,7 +220,7 @@ html:not(.live) .p.in.on{background:rgb(var(--c))}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<main class="stage" id="stage"><div class="pin">
+<main class="stage" id="stage"><i class="hold" aria-hidden="true"></i><div class="pin">
 
 <section class="p wide on" id="top" aria-label="Introduction">
   <h1 aria-label="Pavan Seshu Kumar"><span>P</span><span>A</span><span>V</span><span>A</span><span>N</span><span>S</span><span>E</span><span>S</span><span>H</span><span>U</span><span>K</span><span>U</span><span>M</span><span>A</span><span>R</span></h1>
@@ -225,7 +228,7 @@ html:not(.live) .p.in.on{background:rgb(var(--c))}
   <p class="go"><a class="btn" href="#work">See my work</a><a class="lnk" href="/short/">Short version</a><button type="button" class="lnk" id="write">Put your name here</button></p></div>
 </section>
 
-<section class="p lit" id="about" aria-label="About">
+<section class="p lit" id="about" data-len="2.4" aria-label="About">
   <div class="t"><img class="still" loading="lazy" src="img/pavan.webp" width="1200" height="1594" alt="Pavan, smiling, with his chin on his hand"><h2>I work the whole stack</h2>
   <p>The screen a product is judged on, the services that keep it up, and the pipeline that ships both. I’m a Senior Software Engineer at Carelon Global Solutions.</p>
   <p><a class="lnk" href="/Pavan-Seshu-Kumar-Resume-v10.pdf">Read my resume (PDF)</a></p></div>
@@ -431,18 +434,18 @@ html:not(.live) .p.in.on{background:rgb(var(--c))}
   </ul>
 </section>
 
-<section class="p lit" id="assess-pro" style="--k:#b79aff" aria-label="Assess Pro">
+<section class="p lit" id="assess-pro" data-len="1.5" style="--k:#b79aff" aria-label="Assess Pro">
   <div class="t"><h2>Assess Pro</h2>
   <p>AI writes the question papers, and learners sit proctored exams with a code editor for Python, SQL, JavaScript and Java. Next.js and FastAPI.</p></div>
 </section>
 
-<section class="p lit" id="career" aria-label="2014 to 2018">
+<section class="p lit" data-len="1.3" id="career" aria-label="2014 to 2018">
   <div class="t"><h2>IIITDM Kancheepuram</h2><p>B.Tech in Computer Engineering, 2014 to 2018.</p></div>
 </section>
-<section class="p lit" aria-label="2018 to 2026">
+<section class="p lit" data-len="1.3" aria-label="2018 to 2026">
   <div class="t"><h2>AspireInfolabs</h2><p>Software Development Engineer II. Eight years of web apps, phone apps and the APIs behind them, August 2018 to June 2026.</p></div>
 </section>
-<section class="p lit" aria-label="2026 onwards">
+<section class="p lit" data-len="1.3" aria-label="2026 onwards">
   <div class="t"><h2>Carelon Global Solutions</h2><p>Senior Software Engineer I, since 22 June 2026.</p></div>
 </section>
 
