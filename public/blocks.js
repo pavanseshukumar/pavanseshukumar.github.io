@@ -14,17 +14,17 @@
   const STATES = [
     text('PAVAN', 'SESHU', 'KUMAR', { at: 'name' }),
     { kind: 'image', tex: 'pavan', tint: WHITE },
-    { kind: 'words', tint: LIME, grid: [3, 5], words: ['React', 'Next.js', 'TypeScript', 'JavaScript', 'Angular', 'React Native', 'Tailwind CSS', 'Redux', 'Node.js', 'Express', 'Java', 'Spring Boot', 'Python', 'FastAPI', 'GraphQL'] },
-    { kind: 'words', tint: LIME, grid: [3, 5], words: ['MongoDB', 'REST APIs', 'AWS', 'Docker', 'Kubernetes', 'CI/CD', 'AI agents', 'LLM apps', 'Prompting', 'Dev tooling', 'Discovery', 'Scoping', 'Team lead', 'Code review', 'Mentoring'] },
+    // each row of tools is one layer: the screens, the server, and what keeps it running. The words come from the page.
+    { kind: 'words', tint: LIME, grid: [3, 5], words: [...document.querySelectorAll('#tools .tools li')].map(li => li.textContent) },
+    text('8 YRS', '100K+', '40%', { tint: LIME, gain: 1.15, beats: true, beat: 0 }),
     // each project: its device on a clean wall, the same wall left clear for its screens, then the decision behind it, one row at a time
     ...[
-      ['#b5142b', 'movie', ['WEEK', 'OR', 'MONTH'], '#ff4456'], ['#e2d6c3', 'mithi', ['SHE', 'RUNS', 'IT'], '#ffcf8f'],
+      ['#b5142b', 'movie', ['WEEK', 'OR', 'MONTH'], '#ff4456'], ['#ffc91f', 'play', ['PASS', 'THE', 'PHONE'], '#ffc629'], ['#e2d6c3', 'mithi', ['SHE', 'RUNS', 'IT'], '#ffcf8f'],
       ['#1b3a57', 'habit', ['NO', 'SCORE', 'KEPT'], '#ff7d66'], ['#2ccabb', 'common', ['SAME', 'FACES', 'AGAIN'], '#2fdcd0'],
     ].flatMap(([color, show, rows, tint]) => [{ kind: 'plain', color, show }, { kind: 'plain', color }, text(...rows, { tint, gain: 1.25, beats: true, beat: 0 })]),
     // client work: a device where there are real screens to show, and a light of its own colour where there are not
     text('AI', 'SETS', 'EXAMS', { tint: '#ab88ff', gain: 1.5 }), { kind: 'plain', color: '#4f2f8c', show: 'happily' }, { kind: 'plain', color: '#4f2f8c' },
     text('1000+', 'USERS', '', { tint: '#55b4ff', gain: 1.35 }), { kind: 'plain', color: '#e0842a', show: 'fitness' }, { kind: 'plain', color: '#e0842a' },
-    text('25%', 'LESS', 'WAIT', { tint: '#36e2c4', gain: 1.15 }), text('35%', 'FEWER', 'BUGS', { tint: '#ff7038', gain: 1.25 }),
     text('2014', '2018', '2026', { hot: 0 }), text('2014', '2018', '2026', { hot: 1 }), text('2014', '2018', '2026', { hot: 2 }),
     text('LET’S', 'BUILD', 'YOURS', { at: 'name' }),
     text('TYPE', 'YOUR', 'NAME', { at: 'name', live: true }), // whatever a visitor types
@@ -104,7 +104,7 @@
   const printMat = () => new T.ShaderMaterial({ transparent: true, uniforms: { ...shared, uTint: { value: new Color(WHITE) }, uPow: { value: 1 }, uMap: { value: null }, uRect: { value: new Vector4(0, 0, 1, 1) }, uWord: { value: 0 }, uPick: { value: 0 }, uAlpha: { value: 1 } }, vertexShader: VS,
     fragmentShader: `${LIGHT} varying vec3 vW; varying vec2 vUv; uniform vec3 uTint; uniform float uPow,uWord,uPick,uAlpha; uniform sampler2D uMap; uniform vec4 uRect;
       void main(){ vec4 t=texture2D(uMap,uRect.xy+vUv*uRect.zw); float k=lightAt(vW)*uPow;
-        if(uWord>.5){ vec3 c=mix(vec3(.86),uTint*1.5,clamp(smoothstep(.75,1.7,k)+uPick,0.,1.))*uOn; gl_FragColor=vec4(c,t.a); if(uPick>.01) gl_FragColor=mix(gl_FragColor,vec4(uTint*(1.-smoothstep(0.,.6,t.a))*.66,1.),uPick); }
+        if(uWord>.5){ vec3 c=mix(vec3(.86),uTint*1.5,clamp(smoothstep(.75,1.7,k)+uPick,0.,1.))*uOn*(1.+min(uPick,0.)*.74); gl_FragColor=vec4(c,t.a); if(uPick>.01) gl_FragColor=mix(gl_FragColor,vec4(uTint*(1.-smoothstep(0.,.6,t.a))*.66,1.),uPick); }
         else gl_FragColor=vec4(t.rgb*(.74*uOn+k*.2),uAlpha); }` });
 
   /* ================= pictures ================= */
@@ -179,18 +179,26 @@
     const keys = new T.InstancedMesh(new T.BoxGeometry(.186, .022, .146), hard('#3b3840', .5), 84), o = new T.Object3D(); for (let i = 0; i < 84; i++) { o.position.set((i % 14 - 6.5) * .213, .116, -.81 + Math.floor(i / 14) * .178); o.updateMatrix(); keys.setMatrixAt(i, o.matrix); } g.add(keys);
     const lid = new Group(); lid.position.set(0, .09, -1.13); lid.add(at(slab(3.5, 2.24, .07, .13, m, .018), 0, 1.12, 0), at(new Mesh(flat(3.44, 2.18, .11), hard('#050506', .15, 0)), 0, 1.12, .0355), at(new Mesh(flat(3.28, 2.05, .035), f), 0, 1.125, .037), at(new Mesh(flat(3.44, 2.18, .11), glass), 0, 1.12, .04)); g.add(lid); g.lid = lid; g.film = f; return g;
   }
+  function telly() {
+    const g = new Group(), f = film(), m = hard('#2a2a2e', .3, .8); g.add(slab(4, 2.3, .09, .07, m, .02), at(new Mesh(flat(3.96, 2.26, .055), hard('#050506', .15, 0)), 0, 0, .0455)); g.add(at(new Mesh(flat(3.88, 2.1825, .03), f), 0, .012, .047), at(new Mesh(flat(3.96, 2.26, .055), glass), 0, 0, .05));
+    g.add(at(slab(.34, .34, .05, .02, m, .01), 0, -1.27, -.04), at(lay(slab(1.5, .62, .045, .1, m, .012)), 0, -1.43, .04)); g.film = f; return g;
+  }
   const cell = (c, r, cols, rows) => new Vector4(c / cols, 1 - (r + 1) / rows, 1 / cols, 1 / rows);
   const SHOW = {
     happily: { sheet: 'happily', yaw: -.04, sway: 1, parts: [phone(), phone()], w: 3.6, h: 3.75 }, fitness: { sheet: 'fitness', yaw: -.12, sway: -1, parts: [laptop('#4a4a50')], w: 3.9, h: 3.2 },
     movie: { sheet: 'movie', yaw: .13, sway: 1, parts: [laptop('#dedade')], w: 3.9, h: 3.2 }, mithi: { sheet: 'mithi', yaw: -.13, sway: -1, parts: [laptop('#c8b7a2')], w: 3.9, h: 3.2 },
+    play: { sheet: 'play', yaw: .1, sway: 1, parts: [telly(), phone()], tv: true, w: 4.3, h: 3.25 },
     habit: { sheet: 'habit', yaw: -.16, sway: -1, parts: [phone()], w: 1.95, h: 3.5 }, common: { sheet: 'common', yaw: .05, sway: 1, parts: [phone(), phone()], w: 3.6, h: 3.75 },
   };
   for (const k in SHOW) { const s = SHOW[k]; s.name = k; s.g = new Group(); s.spin = new Group(); s.g.add(s.spin); s.parts.forEach(p => s.spin.add(p)); world.add(s.g); s.in = 0; s.v = 0; s.from = 1; s.a = s.av = 0; s.g.visible = false; s.step = STATES.findIndex(x => x.show === k); }
   for (const k of ['common', 'happily']) { SHOW[k].parts[0].position.set(-.88, .2, -.3); SHOW[k].parts[1].position.set(.88, -.2, .3); }
+  { const [a, c] = SHOW.play.parts; a.position.set(-.02, .28, -.2); c.scale.setScalar(.52); c.position.set(1.46, -.62, .95); c.rotation.y = -.16; }
+  const onTV = [0, 1, 2, 3].map(i => new Vector4(0, 1 - (i + 1) / 4, 1024 / 1856, .25)), inHand = [0, 1, 2, 3].map(i => new Vector4((1024 + i % 2 * 416) / 1856, 1 - (Math.floor(i / 2) + 1) * 900 / 2304, 416 / 1856, 900 / 2304));
   const flow = (f, list, t, swipe) => { const x = clamp(t, 0, 1) * (list.length - 1), i = Math.min(list.length - 2, Math.floor(x)), u = f.uniforms; u.uA.value.copy(list[i]); u.uB.value.copy(list[i + 1]); u.uMix.value = ease(clamp((x - i - .25) / .5, 0, 1)); u.uSwipe.value = swipe ? 1 : 0; };
   function play(s, t) { // the products run as you scroll
     if (s.name === 'movie') { const f = s.parts[0].film.uniforms, h = .625 * (TEX.movie?.ratio || 1), y = ease(clamp((t - .44) / .5, 0, 1)) * (1 - h); f.uA.value.set(0, 1 - h - y, 1, h); f.uMix.value = 0; }
     else if (s.name === 'mithi') flow(s.parts[0].film, [0, 1, 2, 3, 4].map(i => cell(0, i, 1, 5)), (t - .4) / .55);
+    else if (s.name === 'play') { flow(s.parts[0].film, onTV, (t - .3) / .6); flow(s.parts[1].film, inHand, (t - .36) / .6); }
     else if (s.name === 'habit') flow(s.parts[0].film, [0, 1, 2, 3, 4].map(i => cell(i % 3, Math.floor(i / 3), 3, 2)), (t - .12) / .72);
     else if (s.name === 'fitness') flow(s.parts[0].film, [0, 1, 2, 3].map(i => cell(0, i, 1, 4)), (t - .4) / .52);
     else if (s.name === 'happily') s.parts.forEach((p, i) => flow(p.film, [cell(i, 0, 2, 1), cell(i, 0, 2, 1)], 0));
@@ -246,12 +254,12 @@
   /* ================= hands on: light, taps, turning a device ================= */
   const hand = { x: 0, y: 0, on: 0, until: 0, down: false, dx: 0 }, rings = [], ray = new T.Raycaster(), ptr = new Vector2();
   const wake = () => idleAt = performance.now() + 2500; let idleAt = 0;
-  addEventListener('pointermove', e => { hand.x = e.clientX; hand.y = e.clientY; hand.until = performance.now() + (e.pointerType === 'mouse' ? 1e9 : 2600); wake(); if (hand.down) { const s = SHOW[STATES[PAGE.step].show]; if (s) { const d = (e.clientX - hand.dx) * .009; s.a += d; s.av = d * 60; } hand.dx = e.clientX; hand.moved += Math.abs(e.movementX || 1); } else if (e.pointerType === 'mouse' && STATES[PAGE.step].words && !e.target.closest?.('a,button')) { const b = hit(e.clientX, e.clientY); if (b) pick(b); } }, { passive: true });
+  addEventListener('pointermove', e => { hand.x = e.clientX; hand.y = e.clientY; hand.until = performance.now() + (e.pointerType === 'mouse' ? 1e9 : 2600); wake(); if (hand.down) { const s = SHOW[STATES[PAGE.step].show]; if (s) { const d = (e.clientX - hand.dx) * .009; s.a += d; s.av = d * 60; } hand.dx = e.clientX; hand.moved += Math.abs(e.movementX || 1); } else if (e.pointerType === 'mouse' && STATES[PAGE.step].words && !e.target.closest?.('a,button') && performance.now() - PAGE.moved > 350) { const b = hit(e.clientX, e.clientY); if (b) pick(b); } }, { passive: true });
   addEventListener('touchmove', e => { hand.x = e.touches[0].clientX; hand.y = e.touches[0].clientY; hand.until = performance.now() + 2600; }, { passive: true });
   document.querySelector('.pin').addEventListener('pointerdown', e => { if (e.target.closest('a,button')) return; hand.down = true; hand.dx = hand.x = e.clientX; hand.y = e.clientY; hand.moved = 0; hand.t = e.timeStamp; hand.until = performance.now() + (e.pointerType === 'mouse' ? 1e9 : 2600); });
   addEventListener('pointerup', e => { if (hand.down && hand.moved < 8 && e.timeStamp - hand.t < 500) tap(e.clientX, e.clientY); hand.down = false; }); addEventListener('pointercancel', () => hand.down = false);
   function hit(x, y) { ptr.set(x / W * 2 - 1, 1 - y / H * 2); ray.setFromCamera(ptr, camera); const o = ray.intersectObjects(blocks.map(b => b.g), true)[0]; if (!o) return null; let g = o.object; while (g.parent !== wall) g = g.parent; return blocks.find(b => b.g === g); }
-  function pick(b) { if (blocks.some(o => o.want === 1 && o === b)) return; blocks.forEach(o => o.want = o === b ? 1 : 0); PAGE.said(STATES[PAGE.step].words[b.i]); }
+  const pick = b => PAGE.said(STATES[PAGE.step].words[b.i]); let litFor = null; // page.js answers with the names to light
   function tap(x, y) {
     const s = SHOW[STATES[PAGE.step].show]; if (s) { ptr.set(x / W * 2 - 1, 1 - y / H * 2); ray.setFromCamera(ptr, camera); if (ray.intersectObject(s.g, true).length) PAGE.goTo(PAGE.step + 1); return; }
     const b = hit(x, y); if (!b) return; rings.push({ x: b.x, y: b.y, t: 0 }); wake();
@@ -282,7 +290,8 @@
     // the wall eases to its place
     const w = rectOf(n), gc = cols(n), gr = rows(n), tw = w[2] / gc / U, th = w[3] / gr / U; for (let i = 0; i < 4; i++) R[i] = first ? w[i] : near(R[i], w[i], 5.5, dt);
     const cw = R[2] / COLS / U, chh = R[3] / ROWS / U, cx = (R[0] + R[2] / 2 - W / 2) / U, cy = (H / 2 - R[1] - R[3] / 2) / U;
-    if (n !== lastStep) { const l = hit((lp.x + W / 2 / U) * U, (H / 2 / U - lp.y) * U); hx = l ? l.c - 2 : 0; hy = l ? l.r - 1 : 0; blocks.forEach(b => b.want = 0); }
+    if (n !== lastStep) { const l = hit((lp.x + W / 2 / U) * U, (H / 2 / U - lp.y) * U); hx = l ? l.c - 2 : 0; hy = l ? l.r - 1 : 0; blocks.forEach(b => b.want = 0); litFor = null; }
+    if (st.words && litFor !== PAGE.lights) { litFor = PAGE.lights; blocks.forEach(b => b.want = !litFor ? 0 : litFor.includes(st.words[b.i]) ? 1 : -1); }
     const goDir = n >= lastStep ? 1 : -1; lastStep = n; room.full = first ? +full : near(room.full, +full, 5, dt); room.img = near(room.img, +(st.kind === 'image'), 4, dt); room.wide = first ? +!!st.grid : near(room.wide, +!!st.grid, st.grid ? 2.6 : 9, dt);
 
     // the light: your pointer, or a slow wander
@@ -310,7 +319,7 @@
       b.front.g.visible = turn < .5 || b.next < 0; b.back.g.visible = b.next >= 0 && turn > .02;
       const cu = Math.min(b.w, b.h * 1.25), sx = b.w * (1 - gap), dx = lp.x - b.x, dy = lp.y - b.y, press = Math.exp(-(dx * dx + dy * dy) / (cu * cu * 2.2)) * hand.on * pull;
       let wave = 0; for (const r of rings) { const d = Math.hypot(b.x - r.x, b.y - r.y) / cu, u = r.t * 6 - d; if (u > 0) wave += Math.sin(Math.min(u, 6.28) * 1.6) * Math.exp(-u * .75) * .42; }
-      const rest = calm ? 0 : Math.sin(time * .9 + b.c * .8 + b.r * 1.3) * .025 * pull * (1 - Math.max(joined.photo, joined.wall)), tz = (-press * .2 + rest + wave * pull + out * .9) * cu; b.z = near(b.z, tz, 14, dt); b.rx = near(b.rx, -dy / cu * press * .2, 10, dt); b.ry = near(b.ry, dx / cu * press * (gc < 5 ? .1 : .24), 10, dt);
+      const rest = calm ? 0 : Math.sin(time * .9 + b.c * .8 + b.r * 1.3) * .025 * pull * (1 - Math.max(joined.photo, joined.wall)), tz = (-press * .2 + rest + wave * pull + out * .9 + Math.max(0, b.pick) * .16) * cu; b.z = near(b.z, tz, 14, dt); b.rx = near(b.rx, -dy / cu * press * .2, 10, dt); b.ry = near(b.ry, dx / cu * press * (gc < 5 ? .1 : .24), 10, dt);
       const p = b.from, fly = intro.k ? Math.pow(1 - clamp((born - p.at) / .92, 0, 1), 2.6) * intro.k : 0; // how far it still is from its place
       b.g.position.set(b.x + p.x * cw * 1.7 * fly, b.y + p.y * chh * 1.5 * fly, b.z + p.z * D * fly); b.g.scale.set(sx, sx, sx); b.g.rotation.set(b.rx + (b.axis ? turn * Math.PI * -b.dir : 0) + p.rx * fly, b.ry + (b.axis ? 0 : turn * Math.PI * b.dir) + p.ry * fly, p.rz * fly);
       for (const f of [b.front, b.back]) { if (f.state < 0) continue; const s = STATES[f.state], tall = (b.h - gap * b.w) / (f.A * sx); f.body.scale.y = f.glow.scale.y = f.print.scale.y = tall; const pw = (s.beats ? b.r <= s.beat : s.hot === undefined || s.hot === b.r) ? s.gain || 1 : .1; f.pow = near(f.pow, pw, 6, dt); f.body.material.uni.uPow.value = f.glow.material.uniforms.uPow.value = f.print.material.uniforms.uPow.value = f.pow; }
@@ -344,7 +353,7 @@
       const h = PAGE.view(), tH = PAGE.panels[s.step].querySelector('.t').offsetHeight, bx = small ? [W * .5, (62 + h - tH + 12) / 2, W * .94, h - tH - 50] : [W * .685, h * .53, W * .51, h * .82], lapt = !!s.parts[0].lid, s0 = Math.min(bx[2] / U / s.w, bx[3] / U / s.h), zf = .5 + s0 * (lapt ? 1.75 : 1) + clearing, per = (D - zf) / D, sc = s0 * per;
       s.g.scale.setScalar(sc); s.g.position.set((bx[0] - W / 2) / U * per, (H / 2 - bx[1]) / U * per - (1 - e) * s.from * h / U * 1.05 - (lapt ? sc * 1.05 : 0), zf + (1 - Math.min(1, e)) * 1.2);
       const sway = s.t - .36, m = mx.x * .12; s.g.rotation.x = (lapt ? .2 : -.02) + sway * (lapt ? .08 : -.08) + (1 - e) * .5 * s.from - mx.y * .1; s.spin.rotation.y = s.yaw - sway * s.sway * .26 + s.a + m + (1 - e) * 1.1 * s.sway; if (k === 'habit') s.spin.rotation.z = .03;
-      if (lapt) s.parts[0].lid.rotation.x = mix(Math.PI / 2 - .03, -.16, ease(clamp((e - .45) / .55, 0, 1))); else if (s.parts[1]) { s.parts[0].position.y = .16 + sway * .3; s.parts[1].position.y = -.16 - sway * .3; s.parts[0].rotation.y = .08; s.parts[1].rotation.y = -.07; }
+      if (lapt) s.parts[0].lid.rotation.x = mix(Math.PI / 2 - .03, -.16, ease(clamp((e - .45) / .55, 0, 1))); else if (s.tv) { s.parts[1].position.y = -.62 - sway * .22; s.parts[1].rotation.z = -.03; } else if (s.parts[1]) { s.parts[0].position.y = .16 + sway * .3; s.parts[1].position.y = -.16 - sway * .3; s.parts[0].rotation.y = .08; s.parts[1].rotation.y = -.07; }
       /* the screen comes on once its picture is here */ s.on = near(s.on || 0, TEX[s.sheet] ? 1 : 0, 6, dt); s.parts.forEach(p => p.film.uniforms.uLit.value = s.on * (lapt ? ease(clamp((e - .6) / .35, 0, 1)) : clamp((e - .25) / .5, 0, 1))); play(s, s.t);
     }
     { // the studio light stands in one place, with or without a device
@@ -384,10 +393,10 @@
   frame(.016); document.documentElement.classList.remove('flat'); document.documentElement.classList.add('live');
   document.fonts.ready.then(() => wants = null); face.then(() => STATES.forEach(st => { for (const k in st) if (k.startsWith('sheet')) delete st[k]; }));
   (async () => { // the picture for this section first, then the photo, then the rest in page order
-    const left = ['movie', 'pavan', 'mithi', 'habit', 'common', 'happily', 'fitness'], at = n => STATES.findIndex(x => x.show && SHOW[x.show].sheet === n || x.tex === n); left.forEach(got);
+    const left = ['movie', 'pavan', 'play', 'mithi', 'habit', 'common', 'happily', 'fitness'], at = n => STATES.findIndex(x => x.show && SHOW[x.show].sheet === n || x.tex === n); left.forEach(got);
     while (left.length) { // whichever section you are at or heading to comes first
       const n = PAGE.step, near = left.slice().sort((a, b) => (at(a) < n ? 99 : at(a) - n) - (at(b) < n ? 99 : at(b) - n))[0], name = n ? near : left[0];
-      if (intro.on && left.length < 7) { await wait(60); continue; } // only the first one while the opening plays, so nothing stutters
+      if (intro.on && left.length < 8) { await wait(60); continue; } // only the first one while the opening plays, so nothing stutters
       left.splice(left.indexOf(name), 1); try { await load(name); } catch { continue; }
       renderer.initTexture(TEX[name]); for (const k in SHOW) if (SHOW[k].sheet === name) SHOW[k].parts.forEach(p => p.film.uniforms.uMap.value = TEX[name]);
       if (name === 'pavan') { wants = null; whole.id2 = ''; blocks.forEach(b => [b.front, b.back].forEach(f => { if (STATES[f.state]?.kind === 'image') f.print.material.uniforms.uMap.value = TEX.pavan; })); }

@@ -3,7 +3,7 @@
 {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, stage = $('#stage'), panels = $$('.p'), last = panels.length - 1;
-  const PAGE = window.PAGE = { writing: null, step: 0, local: .5, calm, panels, beat: 0 };
+  const PAGE = window.PAGE = { writing: null, moved: -1e9, lights: null, step: 0, local: .5, calm, panels, beat: 0 };
   /* ---------- the start ---------- */
   const html = document.documentElement; setTimeout(() => html.classList.remove('boot'), 80);
   // a refresh plays the opening again from the top; a link to a section, or the back button, goes straight there
@@ -47,13 +47,14 @@
   for (const t of ['pointerup', 'pointercancel']) rail.addEventListener(t, () => { grip = null; rail.classList.remove('held'); });
   rail.addEventListener('pointerleave', () => bits.forEach(i => i.classList.remove('over')));
 
+  let onKit = () => {};
   function onScroll() {
     const u = Math.max(0, scrollY / unit()) + .5; let k = last; while (k && u < starts[k]) k--;
-    PAGE.local = Math.min(1, (u - starts[k]) / lens[k]); roll();
+    PAGE.local = Math.min(1, (u - starts[k]) / lens[k]); PAGE.moved = performance.now(); roll();
     PAGE.beat = Math.max(0, Math.min(2, Math.floor(PAGE.local * 3))); beats[k].forEach((p, i) => p.classList.toggle('now', i === PAGE.beat));
-    if (k === PAGE.step && onScroll.ran) return;
+    if (k === PAGE.step && onScroll.ran) return onKit();
     if (onScroll.ran && PAGE.writing) PAGE.endWriting();
-    onScroll.ran = true; PAGE.step = k; if (k) PAGE.lit(); if (!html.classList.contains('live')) html.classList.toggle('mid', k > 0); $$('.said').forEach(s => s.textContent = 'Tap a block to see where I’ve used it.');
+    onScroll.ran = true; PAGE.step = k; if (k) PAGE.lit(); if (!html.classList.contains('live')) html.classList.toggle('mid', k > 0); document.querySelector('.bar').classList.toggle('atop', !k);
     panels.slice(k, k + 3).forEach(p => $$('.strip img', p).forEach(i => i.loading = 'eager')); // fetched just before they are needed
     panels.forEach((el, i) => { el.classList.toggle('on', i === k); el.classList.toggle('up', i > k); el.inert = i !== k; });
     document.body.classList.toggle('ink', 'ink' in panels[k].dataset);
@@ -125,13 +126,26 @@
   look.addEventListener('click', e => { if (e.target.matches('.view')) look.close(); });
   look.addEventListener('keydown', e => { if (e.key === 'ArrowRight') open(at + 1); if (e.key === 'ArrowLeft') open(at - 1); });
 
-  /* ---------- where each tool was used ---------- */
-  const USED = {
-    'React': 'CredR, Assess Pro and Movie Release Board', 'Next.js': 'AMC Ladder, Assess Pro, JS Fitness Coach, S.V. Mithi Atelier and Movie Release Board', 'TypeScript': 'S.V. Mithi Atelier, and web apps at AspireInfolabs',
-    'React Native': 'Happily Health, MyCLNQ and Habit Loop', 'Tailwind CSS': 'AMC Ladder, Assess Pro, JS Fitness Coach and S.V. Mithi Atelier', 'Node.js': 'AMC Ladder, Happily Health, CredR and MyCLNQ',
-    'FastAPI': 'Assess Pro', 'REST APIs': 'CredR and Assess Pro', 'Python': 'Assess Pro, through FastAPI', 'Team lead': 'Happily Health, with four engineers', 'AI agents': 'Assess Pro, for writing question papers',
-  };
-  PAGE.said = name => $$('.p.on .said').forEach(s => { s.textContent = ''; const b = document.createElement('b'); b.textContent = name; s.append(b, USED[name] ? `: ${USED[name]}` : ' is part of my everyday toolkit'); });
+  /* ---------- my tools: scrolling goes through the projects, and lights the blocks each one is built with ---------- */
+  {
+    const kit = panels.findIndex(p => p.id === 'tools'), told = $('.said', panels[kit]), ask = told.textContent;
+    const made = $$('.made li', panels[kit]).map(li => ({ li, name: $('button', li).textContent, line: $('span', li).textContent, uses: $('span', li).textContent.split(/, | and /) })), more = made.length - 1;
+    const ALSO = { 'CI/CD': 'This site: each change goes live through GitHub Actions', 'TypeScript': 'web apps at AspireInfolabs', 'REST APIs': 'eight years of web apps at AspireInfolabs' };
+    const list = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.at(-1) : a[0];
+    const tell = (name, line) => { told.textContent = ''; const b = document.createElement('b'); b.textContent = name; told.append(b, line + '.'); };
+    let project = null;
+    function kitTo() { // which project this point of the scroll belongs to; the first stretch is all of them
+      const i = PAGE.step === kit ? Math.min(more, Math.floor(PAGE.local * (made.length + 1)) - 1) : null; if (i === project) return; project = i;
+      made.forEach((m, k) => m.li.classList.toggle('now', k === i)); PAGE.lights = i === null || i < 0 || i === more ? null : made[i].uses;
+      if (i >= 0 && i !== null) tell(i === more ? 'I also use' : made[i].name, made[i].line); else told.textContent = ask;
+    }
+    made.forEach((m, i) => $('button', m.li).addEventListener('click', () => scrollTo({ top: (starts[kit] - .5 + (i + 1.5) / (made.length + 1) * lens[kit]) * unit() + 1, behavior: calm ? 'auto' : 'smooth' })));
+    PAGE.said = name => { // a block was tapped: where that tool was used
+      if (PAGE.lights?.one === name) return; const on = made.filter((m, i) => i < more && m.uses.includes(name)); made.forEach(m => m.li.classList.toggle('now', on.includes(m)));
+      PAGE.lights = Object.assign([name], { one: name }); const where = [...on.map(m => m.name), ...ALSO[name] ? [ALSO[name]] : []]; tell(name, where.length ? list(where) : 'Part of my wider toolkit');
+    };
+    onKit = kitTo; kitTo();
+  }
 
   const copy = $('#copy');
   copy.addEventListener('click', async () => {
