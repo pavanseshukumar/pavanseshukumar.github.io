@@ -60,22 +60,42 @@ html:not(.js) #dawn,.mid #dawn{display:none}.live #dawn,.flat #dawn{opacity:0;vi
 <style>
 .bar{position:fixed;z-index:5;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px var(--pad);pointer-events:none}
 .bar a,.bar button{pointer-events:auto;display:inline-flex;align-items:center;min-height:48px;font-weight:600;font-size:16px;text-decoration:none;white-space:nowrap}
-.bar nav{display:flex;gap:clamp(14px,2.4vw,34px)}
+.bar nav{display:flex;gap:clamp(16px,2.4vw,34px)}@media(max-width:639px){.bar nav{gap:min(6vw,26px)}}
 .bar nav a::after{content:"";position:absolute;translate:0 15px;width:0;height:2px;background:currentColor;transition:width .4s var(--ease)}
 .bar nav a:hover::after,.bar nav a[aria-current]::after{width:18px}
-.line{position:fixed;z-index:5;left:0;bottom:0;height:2px;width:100%;background:var(--lime);transform-origin:0 0;scale:0 1}
-.ink .line{background:#0b0b0f}
+html{scrollbar-color:#7fbf1f #0b0b0d}#look .view{scrollbar-width:thin;scrollbar-color:#7fbf1f transparent}
+.rail{display:none}
+/* On a phone it is a thin row along the bottom that only shows where you are. */
+.js .rail{position:fixed;z-index:5;left:var(--pad);right:var(--pad);bottom:calc(9px + env(safe-area-inset-bottom,0px));display:block;pointer-events:none}
+.rail p{display:none}
+.slot{display:flex;gap:2px;height:5px}
+.slot i{position:relative;flex:var(--n) 1 0;min-width:0;min-height:0;border-radius:2px;background:var(--s,rgb(255 255 255/.17));transition:background .5s}
+.slot i::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--g,var(--lime));opacity:0;transition:opacity .35s}
+.slot i.past::after{opacity:.5}.slot i.now::after{opacity:1;box-shadow:0 0 9px var(--g,var(--lime))}
+.writing .rail{visibility:hidden}
+/* With a mouse it stands on the right and takes the place of the browser's own scrollbar. */
+@media(hover:hover) and (pointer:fine) and (min-width:900px) and (min-height:480px){
+  .js{scrollbar-width:none}.js::-webkit-scrollbar{display:none}
+  .js .rail{left:auto;right:6px;top:84px;bottom:24px;width:32px;display:grid;justify-items:end;pointer-events:auto;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}
+  .slot{flex-direction:column;gap:3px;width:14px;height:100%;padding:3px;border-radius:8px;background:rgb(0 0 0/.34);box-shadow:inset 0 1px 2px rgb(0 0 0/.4),0 1px 0 rgb(255 255 255/.07);transition:width .35s var(--ease)}
+  .rail:hover .slot,.rail.held .slot{width:20px}
+  .slot i{border-radius:3px;box-shadow:inset 0 1px 0 rgb(255 255 255/.13)}
+  .slot i.now::after{box-shadow:0 0 12px 1px var(--g,var(--lime))}
+  .slot i.over::before{content:"";position:absolute;inset:-1px;border-radius:4px;border:1.5px solid #f5f5f0}
+  .rail p{display:block;position:absolute;right:30px;top:0;translate:0 -50%;padding:7px 12px;border-radius:9px;background:#0b0b0d;color:#f5f5f0;font-size:15px;line-height:1.2;font-weight:600;white-space:nowrap;box-shadow:0 0 0 1px rgb(255 255 255/.12),0 8px 24px rgb(0 0 0/.4);opacity:0;transition:opacity .2s;pointer-events:none}
+  .rail:hover p,.rail.held p{opacity:1}
+}
 @media(max-width:420px){.bar a,.bar button{font-size:15px}}
 </style>
 <header class="bar">
   <a href="#top" rel="home">Pavan</a>
-  <nav aria-label="Main"><a href="#work">Work</a><a href="#career">Career</a><a href="#contact">Contact</a><button type="button" id="snd" aria-pressed="false">Sound off</button></nav>
+  <nav aria-label="Main"><a href="#work">Work</a><a href="#career">Career</a><a href="#contact">Contact</a></nav>
 </header>
-<div class="line" id="line"></div>
+<div class="rail" id="rail" aria-hidden="true"><div class="slot"></div><p></p></div>
 
 <style>
 .p{padding:92px var(--pad) 40px;display:grid;gap:14px;align-content:end}
-.p p{max-width:46ch;font-size:clamp(17px,1.25vw,19px);line-height:1.45}
+.p p{text-wrap:pretty;max-width:46ch;font-size:clamp(17px,1.25vw,19px);line-height:1.45}
 .p .fig{font-size:clamp(19px,1.6vw,24px);line-height:1.3;font-weight:550;max-width:30ch}
 .p small{font-size:14px;opacity:.75}
 .go{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;margin-top:4px}
@@ -144,6 +164,8 @@ html:not(.live) .p.in.on{background:rgb(var(--c))}
 #look .long img{width:min(100%,1200px)}
 .js .p.open .t{background:none!important}
 .foot{display:flex;flex-wrap:wrap;gap:0 22px}
+#mail{font-size:min(1em,4.5vw)}
+@media(max-width:639px){h2{font-size:min(34px,8.9vw)}.in h2{font-size:min(28px,7.6vw)}}
 @media(max-width:639px),(max-width:899px) and (orientation:portrait){.js h1{font-size:calc(var(--nw,100vw)*.17)}.strip .slim{display:grid}.strip .wide{display:none}.js .p.hue .t{padding-top:54px}.in{--h:clamp(230px,calc(100svh - 266px - var(--less,0px)),720px)}.js .beats p{grid-area:1/1;opacity:0;transition:opacity .25s}.js .beats .now{opacity:1;transition:opacity .5s .2s}.js .p.lit .t{padding-top:44px;margin:0 calc(var(--pad)*-1) -40px;padding-inline:var(--pad);padding-bottom:40px;background:linear-gradient(#05050500,#050505 40px)}}
 @media(min-width:900px),(min-width:640px) and (orientation:landscape){
   .js .p.in{padding:84px var(--pad) 34px}.in{--h:min(clamp(170px,calc(100svh - 296px - var(--less,0px)),700px),38vw)}
@@ -157,9 +179,10 @@ html:not(.live) .p.in.on{background:rgb(var(--c))}
   .say{inset:auto var(--pad) 40px;width:min(560px,calc(100vw - 2*var(--pad)))}
 }
 @media(min-width:640px) and (max-height:520px) and (orientation:landscape){
+  .js .rail{bottom:calc(4px + env(safe-area-inset-bottom,0px))}.slot{height:4px}
   h2{font-size:28px}.t{gap:10px}.js .beats p{grid-area:1/1;opacity:0;transition:opacity .25s}.js .beats .now{opacity:1;transition:opacity .5s .2s}.p.hue p:not(.fig):not(.go){display:none}.wide .t p{font-size:17px}
   #look .fit img{height:auto;width:min(100%,420px)}
-  .js .p.in{padding:52px var(--pad) 12px}.in{--h:calc(100svh - 132px)}.in .t{position:absolute;clip-path:inset(50%);width:1px;height:1px}.strip p{min-width:max(100%,170px)}
+  .js .p.in{padding:60px var(--pad) 18px;align-content:start}.in{--h:calc(100svh - 160px)}.in .t{position:absolute;clip-path:inset(50%);width:1px;height:1px}.strip p{min-width:max(100%,170px)}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -172,7 +195,7 @@ html:not(.live) .p.in.on{background:rgb(var(--c))}
 </section>
 
 <section class="p lit" id="about" aria-label="About">
-  <div class="t"><img class="still" src="img/pavan.webp" width="1200" height="1594" alt="Pavan, smiling, with his chin on his hand"><h2>I work the whole stack</h2>
+  <div class="t"><img class="still" loading="lazy" src="img/pavan.webp" width="1200" height="1594" alt="Pavan, smiling, with his chin on his hand"><h2>I work the whole stack</h2>
   <p>The screen a product is judged on, the services that keep it up, and the pipeline that ships both. I’m a Senior Software Engineer at Carelon Global Solutions.</p>
   <p><a class="lnk" href="/Pavan-Seshu-Kumar-Resume-v10.pdf">Read my resume (PDF)</a></p></div>
 </section>
@@ -186,7 +209,7 @@ html:not(.live) .p.in.on{background:rgb(var(--c))}
 </section>
 
 <section class="p hue" data-len="1.4" style="--c:176 14 32" id="work" aria-label="Movie Release Board">
-  <div class="t"><img class="still" src="img/still-movie.webp" alt="Movie Release Board on a laptop"><h2>Movie Release Board</h2>
+  <div class="t"><img class="still" loading="lazy" src="img/still-movie.webp" alt="Movie Release Board on a laptop"><h2>Movie Release Board</h2>
   <p class="fig">New films in India, by day and by where you can watch them.</p>
   <p>586 listings, with scores from TMDB, IMDb, Rotten Tomatoes and Metacritic. Next.js on Netlify.</p>
   <p class="go"><a class="btn" href="#movie-screens">See the screens</a><a class="lnk" href="https://github.com/pavanseshukumar/movie-release-board">Read the code</a></p></div>
@@ -211,7 +234,7 @@ html:not(.live) .p.in.on{background:rgb(var(--c))}
   </div></div>
 </section>
 <section class="p hue" data-len="1.6" style="--c:222 206 180" data-ink aria-label="S.V. Mithi Atelier">
-  <div class="t"><img class="still" src="img/still-mithi.webp" alt="svmithi.com on a laptop"><h2>S.V. Mithi Atelier</h2>
+  <div class="t"><img class="still" loading="lazy" src="img/still-mithi.webp" alt="svmithi.com on a laptop"><h2>S.V. Mithi Atelier</h2>
   <p class="fig">An interior design studio’s site that opens through a carved lattice.</p>
   <p>Six-step enquiries that remember where you stopped, and a dashboard for the owner. Next.js, Tailwind CSS and GSAP.</p>
   <p class="go"><a class="btn" href="#mithi-screens">See the screens</a><a class="lnk" href="https://svmithi.com/">Visit svmithi.com</a></p></div>
@@ -238,7 +261,7 @@ html:not(.live) .p.in.on{background:rgb(var(--c))}
   </div></div>
 </section>
 <section class="p hue" data-len="1.4" style="--c:24 52 80" aria-label="Habit Loop">
-  <div class="t"><img class="still" src="img/still-habit.webp" alt="Habit Loop on a phone"><h2>Habit Loop</h2>
+  <div class="t"><img class="still" loading="lazy" src="img/still-habit.webp" alt="Habit Loop on a phone"><h2>Habit Loop</h2>
   <p class="fig">A calm habit tracker that keeps everything on your phone.</p>
   <p>Reminders, history, light and dark. No account and no server. React Native and Expo. The habits shown are examples.</p>
   <p class="go"><a class="btn" href="#habit-screens">See the screens</a><a class="lnk" href="https://github.com/pavanseshukumar/habitloop">Read the code</a></p></div>
@@ -262,7 +285,7 @@ html:not(.live) .p.in.on{background:rgb(var(--c))}
   </div></div>
 </section>
 <section class="p hue" data-len="1.4" style="--c:36 196 178" data-ink aria-label="CommonGround">
-  <div class="t"><img class="still" src="img/still-common.webp" alt="CommonGround on two phones"><h2>CommonGround</h2>
+  <div class="t"><img class="still" loading="lazy" src="img/still-common.webp" alt="CommonGround on two phones"><h2>CommonGround</h2>
   <p class="fig">Making friends in an Indian city, a few people at a time.</p>
   <p>The same five or six people meet weekly for four weeks. Design finished, with the React Native build next. Names shown are examples.</p>
   <p class="go"><a class="btn" href="#commonground-screens">See the screens</a></p></div>
@@ -287,16 +310,16 @@ html:not(.live) .p.in.on{background:rgb(var(--c))}
   </div></div>
 </section>
 
-<section class="p lit" id="results" aria-label="Assess Pro">
+<section class="p lit" id="results" style="--k:#b79aff" aria-label="Assess Pro">
   <div class="t"><h2>Assess Pro</h2>
   <p>AI writes the question papers, and learners sit proctored exams with a code editor for Python, SQL, JavaScript and Java. Next.js and FastAPI.</p></div>
 </section>
 
 <section class="p hue" data-len="1.4" style="--c:74 44 130" aria-label="Happily Health">
-  <div class="t"><img class="still" src="img/still-happily.webp" alt="Happily Health on a phone"><h2>Happily Health</h2>
+  <div class="t"><img class="still" loading="lazy" src="img/still-happily.webp" alt="Happily Health on a phone"><h2>Happily Health</h2>
   <p class="fig">A wellness app I led with a team of four.</p>
   <p>It passed 10,000 downloads in its first release cycle. Google Play now shows over 100,000, rated 4.3 stars. React Native and Node.js.</p>
-  <p class="go"><a class="btn" href="#happily-screens">See the screens</a><a class="lnk" href="https://play.google.com/store/apps/details?id=com.sunpooh.Health&amp;hl=en">See it on Google Play</a></p></div>
+  <p class="go"><a class="btn" href="#happily-screens">See the screens</a><a class="lnk" href="https://play.google.com/store/apps/details?id=com.sunpooh.Health&amp;hl=en">On Google Play</a></p></div>
 </section>
 <section class="p in" id="happily-screens" style="--c:74 44 130;--less:36px" data-len="1.6" aria-label="Happily Health, screens">
   <div class="t"><h2>A two-minute check, then small daily tasks</h2><p class="src">Pictures from the app’s Google Play page</p></div>
@@ -308,13 +331,13 @@ html:not(.live) .p.in.on{background:rgb(var(--c))}
   </ul>
 </section>
 
-<section class="p lit" aria-label="AMC Ladder">
+<section class="p lit" style="--k:#6cc0ff" aria-label="AMC Ladder">
   <div class="t"><h2>AMC Ladder</h2>
   <p>More than 1,000 active users joined this exam platform in its first three months. It also got about 40% faster, and 20% more payments went through.</p></div>
 </section>
 
 <section class="p hue" data-len="1.5" style="--c:222 130 38" data-ink aria-label="JS Fitness Coach">
-  <div class="t"><img class="still" src="img/still-fitness.webp" alt="JS Fitness Coach on a laptop"><h2>JS Fitness Coach</h2>
+  <div class="t"><img class="still" loading="lazy" src="img/still-fitness.webp" alt="JS Fitness Coach on a laptop"><h2>JS Fitness Coach</h2>
   <p class="fig">A personal trainer’s site, where clients book their own slot.</p>
   <p>Pick a plan and a free time, and the confirmation email sends itself. I built it alone, with Next.js and Tailwind CSS.</p>
   <p class="go"><a class="btn" href="#fitness-screens">See the screens</a><a class="lnk" href="https://jsfitnesscoach.netlify.app/">Visit the site</a></p></div>
@@ -332,11 +355,11 @@ html:not(.live) .p.in.on{background:rgb(var(--c))}
   </ul>
 </section>
 
-<section class="p lit" aria-label="MyCLNQ">
+<section class="p lit" style="--k:#45ead0" aria-label="MyCLNQ">
   <div class="t"><h2>MyCLNQ</h2>
   <p>Average waits dropped 25% with clinic search, booking and family records in one app. It held 99.9% uptime at peak. React Native and Node.js.</p></div>
 </section>
-<section class="p lit" aria-label="CredR">
+<section class="p lit" style="--k:#ff8455" aria-label="CredR">
   <div class="t"><h2>CredR</h2>
   <p>Production errors fell 35% on this used bike marketplace. My dealer tool also saved its team about 15 hours a week. React and Node.js.</p></div>
 </section>

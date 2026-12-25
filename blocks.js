@@ -111,8 +111,9 @@
   const white = (() => { const c = document.createElement('canvas'); c.width = c.height = 2; return new T.CanvasTexture(c); })();
   const asTexture = c => { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = aniso; return t; };
   const TEX = {};
+  const files = {}, got = name => files[name] ??= fetch(`img/${name}.webp`).then(r => r.blob()); // downloaded once, side by side
   async function load(name) {
-    let im; try { im = await createImageBitmap(await (await fetch(`img/${name}.webp`)).blob()); } catch { im = new Image(); im.src = `img/${name}.webp`; await im.decode(); }
+    let im; try { im = await createImageBitmap(await got(name)); } catch { im = new Image(); im.src = `img/${name}.webp`; await im.decode(); }
     const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); TEX[name] = asTexture(c); TEX[name].ratio = im.width / im.height;
   }
   function wordSheet(st, A) { // fifteen upright words on one sheet, all in one size
@@ -235,7 +236,7 @@
       let r; if (st.live && small) { const top = PAGE.writing ? PAGE.writing.getBoundingClientRect().bottom + 14 : 150, seen = Math.min(PAGE.keys?.() ? h * .57 : h, window.visualViewport?.height || h); // stay above the phone's keyboard, which a framed page cannot measure
         return [pad, top, W - pad * 2, clamp(seen - top - 16, 150, W * 1.35)]; }
       if (st.at) r = PAGE.nameRect(W, h);
-      else if (small) r = [pad, 62, W - pad * 2, clamp(h - own - (st.kind === 'words' ? 92 : 40), 200, W * (st.kind === 'words' ? 1.12 : 1.45))]; else r = [W * .43, 88, W * .57 - pad, h - 88 - Math.max(70, h * .1)];
+      else if (small) r = [pad, 62, W - pad * 2, clamp(h - own - (st.kind === 'words' ? 92 : 40), 200, W * (st.kind === 'words' ? 1.32 : 1.45))]; else r = [W * .43, 88, W * .57 - pad, h - 88 - Math.max(70, h * .1)];
       if (st.kind === 'image') { const hh = Math.min(r[3], r[2] / photo), ww = hh * photo; r = [r[0] + (r[2] - ww) * (small ? .5 : .62), r[1] + (small ? (r[3] - hh) / 2 : 0), ww, hh]; }
       return r;
     });
@@ -253,7 +254,7 @@
   function pick(b) { if (blocks.some(o => o.want === 1 && o === b)) return; blocks.forEach(o => o.want = o === b ? 1 : 0); PAGE.said(STATES[PAGE.step].words[b.i]); }
   function tap(x, y) {
     const s = SHOW[STATES[PAGE.step].show]; if (s) { ptr.set(x / W * 2 - 1, 1 - y / H * 2); ray.setFromCamera(ptr, camera); if (ray.intersectObject(s.g, true).length) PAGE.goTo(PAGE.step + 1); return; }
-    const b = hit(x, y); if (!b) return; rings.push({ x: b.x, y: b.y, t: 0 }); PAGE.click((b.c - 2) / 2.5, .9); wake();
+    const b = hit(x, y); if (!b) return; rings.push({ x: b.x, y: b.y, t: 0 }); wake();
     if (STATES[stepNow()].kind === 'words') pick(b); else if (STATES[stepNow()].beats) PAGE.goBeat(b.r);
   }
 
@@ -270,14 +271,14 @@
 
   /* ================= every frame ================= */
   let time = 0, first = true, burst = 0, lastStep = 0, born = 0; const R = [0, 0, 1, 1], room = { full: 0, img: 0, wide: 0, gap: 1 }, cam = { x: 0, y: 0 }, lp = new Vector3(0, 0, 0);
-  function flip(b, to, from, quick) { b.next = to; dress(b.back, b, to); b.t = 0; const w = STATES[to].kind === 'plain' || STATES[b.now]?.kind === 'plain'; b.axis = w ? 0 : STATES[to].grid || STATES[b.now]?.grid ? 1 : (to % 2); b.dir = from; b.quick = quick; b.wait = calm || quick ? 0 : (Math.hypot(b.c - 2 - hx, (b.r - 1 - hy) * 1.2) * .075); b.clicked = false; b.back.g.rotation.set(b.axis ? Math.PI : 0, b.axis ? 0 : Math.PI, 0); }
-  let hx = 0, hy = 0, clearing = 0, wasAny = false; const joined = { photo: 0, wall: 0 };
+  function flip(b, to, from, quick) { b.next = to; dress(b.back, b, to); b.t = 0; const w = STATES[to].kind === 'plain' || STATES[b.now]?.kind === 'plain'; b.axis = w ? 0 : STATES[to].grid || STATES[b.now]?.grid ? 1 : (to % 2); b.dir = from; b.quick = quick; b.wait = calm || quick ? 0 : (Math.hypot(b.c - 2 - hx, (b.r - 1 - hy) * 1.2) * .075); b.back.g.rotation.set(b.axis ? Math.PI : 0, b.axis ? 0 : Math.PI, 0); }
+  let hx = 0, hy = 0, clearing = 0, wasAny = false, wasSettled = false; const joined = { photo: 0, wall: 0 };
   function frame(dt, draw = true) {
     size(); time += dt; born += dt; L.time.value = time;
     if (intro.on && (stepNow() !== 0 || born > 3.1)) { intro.on = false; PAGE.lit(); } if (!intro.on && intro.k) intro.k = born > 3 ? 0 : near(intro.k, 0, 11, dt); // scrolling on ends it at once
-    if (intro.on && !intro.sealed && born > 1.24) { intro.sealed = true; rings.push({ x: blocks[7].x, y: blocks[7].y, t: 0 }); PAGE.click(0, 1); } if (intro.on && born > FLIPS + .3) PAGE.lit();
+    if (intro.on && !intro.sealed && born > 1.24) { intro.sealed = true; rings.push({ x: blocks[7].x, y: blocks[7].y, t: 0 }); } if (intro.on && born > FLIPS + .3) PAGE.lit();
     const n = stepNow(), st = STATES[n], full = st.kind === 'plain';
-    if (st.beats && st.beat !== PAGE.beat) { if (PAGE.beat > st.beat && !calm) { const b = blocks[PAGE.beat * COLS + 2]; rings.push({ x: b.x, y: b.y, t: 0 }); PAGE.click(0, .7); } st.beat = PAGE.beat; } // the next row lights up with a ripple
+    if (st.beats && st.beat !== PAGE.beat) { if (PAGE.beat > st.beat && !calm) { const b = blocks[PAGE.beat * COLS + 2]; rings.push({ x: b.x, y: b.y, t: 0 }); } st.beat = PAGE.beat; } // the next row lights up with a ripple
     // the wall eases to its place
     const w = rectOf(n), gc = cols(n), gr = rows(n), tw = w[2] / gc / U, th = w[3] / gr / U; for (let i = 0; i < 4; i++) R[i] = first ? w[i] : near(R[i], w[i], 5.5, dt);
     const cw = R[2] / COLS / U, chh = R[3] / ROWS / U, cx = (R[0] + R[2] / 2 - W / 2) / U, cy = (H / 2 - R[1] - R[3] / 2) / U;
@@ -301,7 +302,7 @@
       if (st.live && b.next < 0 && b.now === n && b.front.ch !== st.rows[b.r][b.c]) flip(b, n, 1, true); // a new letter was typed
       let turn = 0, out = 0;
       if (b.next >= 0) {
-        if (b.wait > 0) b.wait -= dt; else { b.t += dt / (calm ? .01 : b.quick ? .5 : .85); if (!b.clicked && b.t > .55) { b.clicked = true; PAGE.click((b.c - 2) / 2.5, .6); } }
+        if (b.wait > 0) b.wait -= dt; else { b.t += dt / (calm ? .01 : b.quick ? .5 : .85); }
         const t = clamp(b.t, 0, 1), k = 1.35, q = t < .5 ? 4 * t * t * t : 1 + Math.pow(2 * t - 2, 3) / 2; turn = q + Math.sin(t * Math.PI) * Math.max(0, t - .6) * .16 * k; out = Math.sin(Math.min(1, t) * Math.PI) * (STATES[b.next].kind === 'plain' ? .12 : 1); turning[0] += out / 15;
         if (b.t >= 1) { [b.front, b.back] = [b.back, b.front]; b.now = b.next; b.next = -1; b.front.g.rotation.set(0, 0, 0); turn = 0; out = 0; }
       }
@@ -344,7 +345,7 @@
       s.g.scale.setScalar(sc); s.g.position.set((bx[0] - W / 2) / U * per, (H / 2 - bx[1]) / U * per - (1 - e) * s.from * h / U * 1.05 - (lapt ? sc * 1.05 : 0), zf + (1 - Math.min(1, e)) * 1.2);
       const sway = s.t - .36, m = mx.x * .12; s.g.rotation.x = (lapt ? .2 : -.02) + sway * (lapt ? .08 : -.08) + (1 - e) * .5 * s.from - mx.y * .1; s.spin.rotation.y = s.yaw - sway * s.sway * .26 + s.a + m + (1 - e) * 1.1 * s.sway; if (k === 'habit') s.spin.rotation.z = .03;
       if (lapt) s.parts[0].lid.rotation.x = mix(Math.PI / 2 - .03, -.16, ease(clamp((e - .45) / .55, 0, 1))); else if (s.parts[1]) { s.parts[0].position.y = .16 + sway * .3; s.parts[1].position.y = -.16 - sway * .3; s.parts[0].rotation.y = .08; s.parts[1].rotation.y = -.07; }
-      s.parts.forEach(p => p.film.uniforms.uLit.value = lapt ? ease(clamp((e - .6) / .35, 0, 1)) : clamp((e - .25) / .5, 0, 1)); play(s, s.t);
+      /* the screen comes on once its picture is here */ s.on = near(s.on || 0, TEX[s.sheet] ? 1 : 0, 6, dt); s.parts.forEach(p => p.film.uniforms.uLit.value = s.on * (lapt ? ease(clamp((e - .6) / .35, 0, 1)) : clamp((e - .25) / .5, 0, 1))); play(s, s.t);
     }
     { // the studio light stands in one place, with or without a device
       key.target.position.set(0, 0, 0); key.position.set(-W / U * .32 - 2.2, H / U * .5 + 3.2, 8.5); const c = key.shadow.camera, q = Math.max(W, H) / U * .62 + 1; c.left = c.bottom = -q; c.right = c.top = q; c.near = .5; c.far = 30; c.updateProjectionMatrix(); }
@@ -360,7 +361,7 @@
       floor.visible = dust.visible = false; world.scale.y = -1; world.position.y = 2 * fy; L.mirror.value.set(1, 2 * fy); renderer.setRenderTarget(mirror); renderer.clear(); renderer.render(scene, camera);
       world.scale.y = 1; world.position.y = 0; L.mirror.value.set(0, 0); floor.visible = true; dust.visible = room.full < .6; floor.material.uniforms.uMap.value = mirror.texture;
     }
-    renderer.shadowMap.needsUpdate = fresh || any || wasAny || room.full > .02 && turning[0] > 0; wasAny = any; renderer.setRenderTarget(main); renderer.clear(); renderer.render(scene, camera);
+    const settled = still && full; renderer.shadowMap.needsUpdate = fresh || any || wasAny || settled !== wasSettled || room.full > .02 && turning[0] > 0; wasAny = any; wasSettled = settled; renderer.setRenderTarget(main); renderer.clear(); renderer.render(scene, camera);
     down.uniforms.uCut.value = mix(.75, 1.05, room.full); blit(down, main.texture, chain[0], main); down.uniforms.uCut.value = 0; for (let i = 1; i < 6; i++) blit(down, chain[i - 1].texture, chain[i], chain[i - 1]);
     let top = chain[5]; for (let i = 4; i >= 0; i--) { up.uniforms.uAdd.value = chain[i].texture; blit(up, top.texture, ups[i], top); top = ups[i]; }
     if (quality > .7) { const v = tv.copy(lp).setZ(-.5).project(camera); shaft.uniforms.uSun.value.set(v.x * .5 + .5, v.y * .5 + .5); shaft.uniforms.uSeed.value = time % 7; blit(shaft, chain[1].texture, rays, chain[1]); up.uniforms.uAdd.value = white; blit(up, rays.texture, veil, rays); }
@@ -383,13 +384,14 @@
   frame(.016); document.documentElement.classList.remove('flat'); document.documentElement.classList.add('live');
   document.fonts.ready.then(() => wants = null); face.then(() => STATES.forEach(st => { for (const k in st) if (k.startsWith('sheet')) delete st[k]; }));
   (async () => { // the picture for this section first, then the photo, then the rest in page order
-    const now = SHOW[STATES[PAGE.step].show]?.sheet, order = [...new Set([now, 'pavan', 'movie', 'mithi', 'habit', 'common', 'happily', 'fitness'].filter(Boolean))];
-    for (const name of order) {
-      if (name !== now && name !== 'pavan') while (intro.on) await wait(100); // nothing heavy while the opening plays
-      try { await load(name); } catch { continue; }
+    const left = ['movie', 'pavan', 'mithi', 'habit', 'common', 'happily', 'fitness'], at = n => STATES.findIndex(x => x.show && SHOW[x.show].sheet === n || x.tex === n); left.forEach(got);
+    while (left.length) { // whichever section you are at or heading to comes first
+      const n = PAGE.step, near = left.slice().sort((a, b) => (at(a) < n ? 99 : at(a) - n) - (at(b) < n ? 99 : at(b) - n))[0], name = n ? near : left[0];
+      if (intro.on && left.length < 7) { await wait(60); continue; } // only the first one while the opening plays, so nothing stutters
+      left.splice(left.indexOf(name), 1); try { await load(name); } catch { continue; }
       renderer.initTexture(TEX[name]); for (const k in SHOW) if (SHOW[k].sheet === name) SHOW[k].parts.forEach(p => p.film.uniforms.uMap.value = TEX[name]);
       if (name === 'pavan') { wants = null; whole.id2 = ''; blocks.forEach(b => [b.front, b.back].forEach(f => { if (STATES[f.state]?.kind === 'image') f.print.material.uniforms.uMap.value = TEX.pavan; })); }
-      PAGE.pictures = (PAGE.pictures || 0) + 1; wake(); await wait(30);
+      PAGE.pictures = (PAGE.pictures || 0) + 1; wake(); await wait(16);
     }
     warm(world);
   })();
