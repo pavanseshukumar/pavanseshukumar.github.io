@@ -91,6 +91,9 @@ html:not(.live) .said{display:none}
 .t>:nth-child(2){--i:1}.t>:nth-child(3){--i:2}.t>:nth-child(4){--i:3}.t>:nth-child(5){--i:4}
 .js h1{position:absolute;inset:80px var(--pad) auto;transition:opacity .5s}
 .live h1{opacity:0;transition:none}
+.beats{display:grid;gap:16px}
+.beats b{display:block;font-weight:600;color:var(--k);margin-bottom:2px}
+.js .beats p{opacity:.64;transition:opacity .5s}.js .beats .now{opacity:1}
 .src{font-size:16px!important;opacity:.8}
 #write{text-decoration:underline;text-decoration-thickness:1px}
 html:not(.live) #write{display:none}
@@ -128,7 +131,7 @@ html:not(.live) .p.in.on{background:rgb(var(--c))}
 #look .long img{width:min(100%,1200px)}
 .js .p.open .t{background:none!important}
 .foot{display:flex;flex-wrap:wrap;gap:0 22px}
-@media(max-width:639px),(max-width:899px) and (orientation:portrait){.strip .slim{display:grid}.strip .wide{display:none}.js .p.hue .t{padding-top:54px}.in{--h:clamp(230px,calc(100svh - 266px - var(--less,0px)),720px)}.js .p.lit .t{padding-top:44px;margin:0 calc(var(--pad)*-1) -40px;padding-inline:var(--pad);padding-bottom:40px;background:linear-gradient(#05050500,#050505 40px)}}
+@media(max-width:639px),(max-width:899px) and (orientation:portrait){.strip .slim{display:grid}.strip .wide{display:none}.js .p.hue .t{padding-top:54px}.in{--h:clamp(230px,calc(100svh - 266px - var(--less,0px)),720px)}.js .beats p{grid-area:1/1;opacity:0;transition:opacity .25s}.js .beats .now{opacity:1;transition:opacity .5s .2s}.js .p.lit .t{padding-top:44px;margin:0 calc(var(--pad)*-1) -40px;padding-inline:var(--pad);padding-bottom:40px;background:linear-gradient(#05050500,#050505 40px)}}
 @media(min-width:900px),(min-width:640px) and (orientation:landscape){
   .js .p.in{padding:84px var(--pad) 34px}.in{--h:min(clamp(170px,calc(100svh - 296px - var(--less,0px)),700px),38vw)}
   #look .fit img{width:auto;height:calc(100vh - 128px)}
@@ -142,7 +145,7 @@ html:not(.live) .p.in.on{background:rgb(var(--c))}
   .say{inset:auto var(--pad) 40px;width:min(560px,calc(100vw - 2*var(--pad)))}
 }
 @media(min-width:640px) and (max-height:520px) and (orientation:landscape){
-  h2{font-size:28px}.t{gap:10px}.p.hue p:not(.fig):not(.go){display:none}.wide .t p{font-size:17px}
+  h2{font-size:28px}.t{gap:10px}.js .beats p{grid-area:1/1;opacity:0;transition:opacity .25s}.js .beats .now{opacity:1;transition:opacity .5s .2s}.p.hue p:not(.fig):not(.go){display:none}.wide .t p{font-size:17px}
   #look .fit img{height:auto;width:min(100%,420px)}
   .js .p.in{padding:52px var(--pad) 12px}.in{--h:calc(100svh - 132px)}.in .t{position:absolute;clip-path:inset(50%);width:1px;height:1px}.strip p{min-width:max(100%,170px)}
 }
@@ -187,6 +190,14 @@ html:not(.live) .p.in.on{background:rgb(var(--c))}
     <li class="both"><button type="button" class="shot"><img src="img/s/movie-apps.webp" width="700" height="1515" loading="lazy" decoding="async" alt="List of OTT apps to filter by"></button><p>Only films on one app, from a list of 12</p></li>
   </ul>
 </section>
+<section class="p lit story" id="movie-why" data-len="1.8" style="--k:#ff5a68" aria-label="Movie Release Board, why it works this way">
+  <div class="t"><h2>Why Movie Release Board has two views</h2>
+  <div class="beats">
+    <p class="now"><b>The problem</b>New films land in theatres and on a dozen OTT apps. I wanted one place that says what came out and where to watch it.</p>
+    <p><b>What I decided</b>It grew to day, week and calendar views. That was too many choices, so I cut it back to week and month.</p>
+    <p><b>What changed</b>Opening it now answers the question. The week of 21 December shows 16 films in theatres and 19 on OTT apps.</p>
+  </div></div>
+</section>
 <section class="p hue" data-len="1.6" style="--c:222 206 180" data-ink aria-label="S.V. Mithi Atelier">
   <div class="t"><img class="still" src="img/still-mithi.webp" alt="svmithi.com on a laptop"><h2>S.V. Mithi Atelier</h2>
   <p class="fig">An interior design studio’s site that opens through a carved lattice.</p>
@@ -206,6 +217,14 @@ html:not(.live) .p.in.on{background:rgb(var(--c))}
     <li class="slim"><button type="button" class="shot"><img src="img/s/mithi-start.webp" width="488" height="992" loading="lazy" decoding="async" alt="First step of the enquiry form on a phone"></button><p>A six-step enquiry that saves your answers as you go</p></li>
   </ul>
 </section>
+<section class="p lit story" id="mithi-why" data-len="1.8" style="--k:#ffd9a3" aria-label="S.V. Mithi Atelier, why it works this way">
+  <div class="t"><h2>Why S.V. Mithi’s owner runs her own site</h2>
+  <div class="beats">
+    <p class="now"><b>The problem</b>A design studio’s projects and pictures keep changing. Waiting for a developer each time would leave the site out of date.</p>
+    <p><b>What I decided</b>I built her a private dashboard for projects, pictures, budgets and enquiries. Pictures come straight from her Google Drive.</p>
+    <p><b>What changed</b>She can add, preview and publish a project herself. Each enquiry is kept with its status and next follow-up date.</p>
+  </div></div>
+</section>
 <section class="p hue" data-len="1.4" style="--c:24 52 80" aria-label="Habit Loop">
   <div class="t"><img class="still" src="img/still-habit.webp" alt="Habit Loop on a phone"><h2>Habit Loop</h2>
   <p class="fig">A calm habit tracker that keeps everything on your phone.</p>
@@ -221,6 +240,14 @@ html:not(.live) .p.in.on{background:rgb(var(--c))}
     <li class="both"><button type="button" class="shot"><img src="img/s/habit-all.webp" width="700" height="1515" loading="lazy" decoding="async" alt="All habits"></button><p>Archive a habit when you need a break from it</p></li>
     <li class="both"><button type="button" class="shot"><img src="img/s/habit-dark.webp" width="700" height="1515" loading="lazy" decoding="async" alt="Habit Loop in dark mode"></button><p>Dark mode follows your phone, or your choice</p></li>
   </ul>
+</section>
+<section class="p lit story" id="habit-why" data-len="1.8" style="--k:#ff9480" aria-label="Habit Loop, why it works this way">
+  <div class="t"><h2>Why Habit Loop never counts your misses</h2>
+  <div class="beats">
+    <p class="now"><b>The problem</b>Many habit apps count streaks, so one missed day can feel like starting over.</p>
+    <p><b>What I decided</b>I left out streaks, scores and missed-day counts. A skipped day is a small quiet dot, and nothing turns red.</p>
+    <p><b>What changed</b>Come back after a gap and the app says “Back in rhythm.” It never tells you how long you were away.</p>
+  </div></div>
 </section>
 <section class="p hue" data-len="1.4" style="--c:36 196 178" data-ink aria-label="CommonGround">
   <div class="t"><img class="still" src="img/still-common.webp" alt="CommonGround on two phones"><h2>CommonGround</h2>
@@ -238,6 +265,14 @@ html:not(.live) .p.in.on{background:rgb(var(--c))}
     <li class="both"><button type="button" class="shot"><img src="img/s/common-reveal.webp" width="700" height="1515" loading="lazy" decoding="async" alt="The table is revealed the day before"></button><p>See who is coming before the day</p></li>
     <li class="both"><button type="button" class="shot"><img src="img/s/common-chat.webp" width="700" height="1515" loading="lazy" decoding="async" alt="The group chat"></button><p>The group keeps talking between meetups</p></li>
   </ul>
+</section>
+<section class="p lit story" id="commonground-why" data-len="1.8" style="--k:#45e3d6" aria-label="CommonGround, why it works this way">
+  <div class="t"><h2>Why CommonGround keeps groups together</h2>
+  <div class="beats">
+    <p class="now"><b>The problem</b>In a new city you can meet plenty of people once. Friendship usually needs the same people, more than once.</p>
+    <p><b>What I decided</b>I chose four-week seasons over one-off events. The same five or six people meet weekly, and anyone can try one evening first.</p>
+    <p><b>What changed</b>The whole app is designed, in dark and light. The build is next, so the idea is still to be tested with real groups.</p>
+  </div></div>
 </section>
 
 <section class="p lit" id="results" aria-label="Assess Pro">

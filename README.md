@@ -23,6 +23,7 @@ root. For that reason `src/app/` must not have a `page.tsx` of its own.
 | `public/index.html` | All the words, the styles and the head tags |
 | `public/page.js` | Scrolling, galleries, the full-size viewer, "Put your name here" |
 | `public/blocks.js` | The 3D wall, lights and devices. `STATES` lists one entry per section, in page order |
+| `.story` sections in `public/index.html` | The problem, the decision and what changed for each main project. Each beat lights one row of its `beats` entry in `STATES` |
 | `public/letters.js` | Letter outlines for the blocks, cut from Mona Sans (`public/fonts/OFL.txt`) |
 | `public/img/` | Device textures, stills for browsers without WebGL, and gallery screens in `img/s/` |
 | `public/preview.jpg` | The picture shown when the link is shared |

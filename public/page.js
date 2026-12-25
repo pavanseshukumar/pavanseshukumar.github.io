@@ -3,7 +3,7 @@
 {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, stage = $('#stage'), panels = $$('.p'), last = panels.length - 1;
-  const PAGE = window.PAGE = { writing: null, step: 0, local: .5, calm, panels, sound: false };
+  const PAGE = window.PAGE = { writing: null, step: 0, local: .5, calm, panels, sound: false, beat: 0 };
   // Each panel holds the screen for its own length; a project stays longer than a line of text.
   const lens = panels.map(p => +p.dataset.len || 1), starts = lens.map((_, i) => lens.slice(0, i).reduce((a, b) => a + b, 0)), total = starts[last] + lens[last] - .64;
   stage.style.height = `calc(100svh + ${total} * 68svh)`;
@@ -11,9 +11,14 @@
   // k may carry a fraction: 4.5 is half a panel further on than where 4 lands
   PAGE.goTo = (k, how = 'smooth') => { const i = Math.min(last, Math.round(k)), land = panels[i].classList.contains('in') ? -.32 : 0; scrollTo({ top: Math.max(0, (starts[i] + land + (k - i) * lens[i]) * unit() + 1), behavior: calm ? 'auto' : how }); };
 
+  // a story panel has three beats, one for each row of blocks
+  const beats = panels.map(p => $$('.beats p', p));
+  PAGE.goBeat = b => scrollTo({ top: (starts[PAGE.step] - .5 + (b + .5) / 3 * lens[PAGE.step]) * unit() + 1, behavior: calm ? 'auto' : 'smooth' });
+
   function onScroll() {
     const u = Math.max(0, scrollY / unit()) + .5; let k = last; while (k && u < starts[k]) k--;
     PAGE.local = Math.min(1, (u - starts[k]) / lens[k]); roll();
+    PAGE.beat = Math.max(0, Math.min(2, Math.floor(PAGE.local * 3))); beats[k].forEach((p, i) => p.classList.toggle('now', i === PAGE.beat));
     $('#line').style.scale = `${Math.min(1, scrollY / (stage.offsetHeight - innerHeight))} 1`;
     if (k === PAGE.step && onScroll.ran) return;
     if (onScroll.ran && PAGE.writing) PAGE.endWriting();

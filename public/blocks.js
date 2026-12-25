@@ -16,8 +16,11 @@
     { kind: 'image', tex: 'pavan', tint: WHITE },
     { kind: 'words', tint: LIME, grid: [3, 5], words: ['React', 'Next.js', 'TypeScript', 'JavaScript', 'Angular', 'React Native', 'Tailwind CSS', 'Redux', 'Node.js', 'Express', 'Java', 'Spring Boot', 'Python', 'FastAPI', 'GraphQL'] },
     { kind: 'words', tint: LIME, grid: [3, 5], words: ['MongoDB', 'REST APIs', 'AWS', 'Docker', 'Kubernetes', 'CI/CD', 'AI agents', 'LLM apps', 'Prompting', 'Dev tooling', 'Discovery', 'Scoping', 'Team lead', 'Code review', 'Mentoring'] },
-    // each project: its device on a clean wall, then the same wall left clear for its screens
-    ...[['#b5142b', 'movie'], ['#e2d6c3', 'mithi'], ['#1b3a57', 'habit'], ['#2ccabb', 'common']].flatMap(([color, show]) => [{ kind: 'plain', color, show }, { kind: 'plain', color }]),
+    // each project: its device on a clean wall, the same wall left clear for its screens, then the decision behind it, one row at a time
+    ...[
+      ['#b5142b', 'movie', ['WEEK', 'OR', 'MONTH'], '#ff4456'], ['#e2d6c3', 'mithi', ['SHE', 'RUNS', 'IT'], '#ffcf8f'],
+      ['#1b3a57', 'habit', ['NO', 'SCORE', 'KEPT'], '#ff7d66'], ['#2ccabb', 'common', ['SAME', 'FACES', 'AGAIN'], '#2fdcd0'],
+    ].flatMap(([color, show, rows, tint]) => [{ kind: 'plain', color, show }, { kind: 'plain', color }, text(...rows, { tint, gain: 1.25, beats: true, beat: 0 })]),
     // client work: a device where there are real screens to show, and a light of its own colour where there are not
     text('AI', 'SETS', 'EXAMS', { tint: '#ab88ff', gain: 1.5 }), { kind: 'plain', color: '#4f2f8c', show: 'happily' }, { kind: 'plain', color: '#4f2f8c' },
     text('1000+', 'USERS', '', { tint: '#55b4ff', gain: 1.35 }), { kind: 'plain', color: '#e0842a', show: 'fitness' }, { kind: 'plain', color: '#e0842a' },
@@ -251,7 +254,7 @@
   function tap(x, y) {
     const s = SHOW[STATES[PAGE.step].show]; if (s) { ptr.set(x / W * 2 - 1, 1 - y / H * 2); ray.setFromCamera(ptr, camera); if (ray.intersectObject(s.g, true).length) PAGE.goTo(PAGE.step + 1); return; }
     const b = hit(x, y); if (!b) return; rings.push({ x: b.x, y: b.y, t: 0 }); PAGE.click((b.c - 2) / 2.5, .9); wake();
-    if (STATES[stepNow()].kind === 'words') pick(b);
+    if (STATES[stepNow()].kind === 'words') pick(b); else if (STATES[stepNow()].beats) PAGE.goBeat(b.r);
   }
 
   /* ================= every frame ================= */
@@ -260,6 +263,7 @@
   let hx = 0, hy = 0, clearing = 0, wasAny = false; const joined = { photo: 0, wall: 0 };
   function frame(dt, draw = true) {
     size(); time += dt; born += dt; L.time.value = time; const n = stepNow(), st = STATES[n], full = st.kind === 'plain';
+    if (st.beats && st.beat !== PAGE.beat) { if (PAGE.beat > st.beat && !calm) { const b = blocks[PAGE.beat * COLS + 2]; rings.push({ x: b.x, y: b.y, t: 0 }); PAGE.click(0, .7); } st.beat = PAGE.beat; } // the next row lights up with a ripple
     // the wall eases to its place
     const w = rectOf(n), gc = cols(n), gr = rows(n), tw = w[2] / gc / U, th = w[3] / gr / U; for (let i = 0; i < 4; i++) R[i] = first ? w[i] : near(R[i], w[i], 5.5, dt);
     const cw = R[2] / COLS / U, chh = R[3] / ROWS / U, cx = (R[0] + R[2] / 2 - W / 2) / U, cy = (H / 2 - R[1] - R[3] / 2) / U;
@@ -292,7 +296,7 @@
       let wave = 0; for (const r of rings) { const d = Math.hypot(b.x - r.x, b.y - r.y) / cu, u = r.t * 6 - d; if (u > 0) wave += Math.sin(Math.min(u, 6.28) * 1.6) * Math.exp(-u * .75) * .42; }
       const rest = calm ? 0 : Math.sin(time * .9 + b.c * .8 + b.r * 1.3) * .025 * pull * (1 - Math.max(joined.photo, joined.wall)), tz = (-press * .2 + rest + wave * pull + out * .9) * cu; b.z = near(b.z, tz, 14, dt); b.rx = near(b.rx, -dy / cu * press * .2, 10, dt); b.ry = near(b.ry, dx / cu * press * (gc < 5 ? .1 : .24), 10, dt);
       b.g.position.set(b.x, b.y, b.z); b.g.scale.set(sx, sx, sx); b.g.rotation.set(b.rx + (b.axis ? turn * Math.PI * -b.dir : 0), b.ry + (b.axis ? 0 : turn * Math.PI * b.dir), 0);
-      for (const f of [b.front, b.back]) { if (f.state < 0) continue; const s = STATES[f.state], tall = (b.h - gap * b.w) / (f.A * sx); f.body.scale.y = f.glow.scale.y = f.print.scale.y = tall; const pw = s.hot === undefined || s.hot === b.r ? s.gain || 1 : .1; f.pow = near(f.pow, pw, 6, dt); f.body.material.uni.uPow.value = f.glow.material.uniforms.uPow.value = f.print.material.uniforms.uPow.value = f.pow; }
+      for (const f of [b.front, b.back]) { if (f.state < 0) continue; const s = STATES[f.state], tall = (b.h - gap * b.w) / (f.A * sx); f.body.scale.y = f.glow.scale.y = f.print.scale.y = tall; const pw = (s.beats ? b.r <= s.beat : s.hot === undefined || s.hot === b.r) ? s.gain || 1 : .1; f.pow = near(f.pow, pw, 6, dt); f.body.material.uni.uPow.value = f.glow.material.uniforms.uPow.value = f.print.material.uniforms.uPow.value = f.pow; }
       b.pick = near(b.pick, b.want || 0, 9, dt); b.front.print.material.uniforms.uPick.value = b.pick;
     }
     burst = near(burst, turning[0], 8, dt); behind.position.set(cx, cy, -.75); { // inside a lone wall the light dies away just before the edge; behind the wide wall it runs on past it
