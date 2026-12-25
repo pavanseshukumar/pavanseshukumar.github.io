@@ -1,27 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url>
-<loc>https://pavanseshukumar.github.io/</loc>
-<lastmod>2026-12-25T18:27:16.302Z</lastmod>
-<changefreq>monthly</changefreq>
-<priority>1</priority>
-</url>
-<url>
-<loc>https://pavanseshukumar.github.io/projects/assess-pro/</loc>
-<lastmod>2026-12-25T18:27:16.302Z</lastmod>
-<changefreq>monthly</changefreq>
-<priority>0.8</priority>
-</url>
-<url>
-<loc>https://pavanseshukumar.github.io/projects/happily-health/</loc>
-<lastmod>2026-12-25T18:27:16.302Z</lastmod>
-<changefreq>monthly</changefreq>
-<priority>0.6</priority>
-</url>
-<url>
-<loc>https://pavanseshukumar.github.io/projects/js-fitness-coach/</loc>
-<lastmod>2026-12-25T18:27:16.302Z</lastmod>
-<changefreq>monthly</changefreq>
-<priority>0.6</priority>
-</url>
+  <url><loc>https://pavanseshukumar.github.io/</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://pavanseshukumar.github.io/short/</loc><lastmod>2026-12-26</lastmod></url>
 </urlset>
