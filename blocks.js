@@ -2,7 +2,7 @@
 // Units: 1 = 100 CSS pixels at the wall, so the wall lines up with the layout.
 (async () => {
   const T = window.THREE, PAGE = window.PAGE, LETTERS = window.LETTERS;
-  if (!T || !PAGE || !LETTERS) return;
+  if (!T || !PAGE || !LETTERS) return PAGE?.flat();
   const { Group, Mesh, Vector2, Vector3, Vector4, Color } = T;
   const canvas = document.getElementById('gl'), calm = PAGE.calm, U = 100, COLS = 5, ROWS = 3;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t);
@@ -35,7 +35,7 @@
 
   /* ================= renderer ================= */
   let renderer;
-  try { renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); } catch { return; }
+  try { renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); } catch { return PAGE.flat(); }
   renderer.autoClear = false; renderer.toneMapping = T.NoToneMapping; renderer.outputColorSpace = T.LinearSRGBColorSpace;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   const scene = new T.Scene(), world = new Group(), camera = new T.PerspectiveCamera(26, 1, .5, 90); scene.add(world); scene.background = new Color('#030303');
@@ -54,8 +54,8 @@
   const LIGHT = `uniform vec3 uL; uniform float uR,uBase,uOn; uniform vec2 uMir;
     float lightAt(vec3 p){ if(uMir.x>.5) p.y=uMir.y-p.y; vec2 d=(p.xy-uL.xy)/uR; return uOn*(uBase+1.7/(1.+dot(d,d)*4.5)); }`;
   // How the wall ends: full light inside this rectangle, then a slow fade into the dark
-  const F = { uCen: { value: new Vector2() }, uHalf: { value: new Vector2(1, 1) }, uFall: { value: new Vector2(1, 1) } };
-  const FADE = `uniform vec2 uCen,uHalf,uFall; float fadeAt(vec3 p){ if(uMir.x>.5) p.y=uMir.y-p.y; vec2 d=max(abs(p.xy-uCen)-uHalf,0.)/uFall; if(p.y>uCen.y) d.y*=1.9; float k=1.-smoothstep(0.,1.,length(d)); return k*k; }`;
+  const F = { uCen: { value: new Vector2() }, uHalf: { value: new Vector2(1, 1) }, uFall: { value: new Vector2(1, 1) }, uTop: { value: 1.9 } };
+  const FADE = `uniform vec2 uCen,uHalf,uFall; uniform float uTop; float fadeAt(vec3 p){ if(uMir.x>.5) p.y=uMir.y-p.y; vec2 d=max(abs(p.xy-uCen)-uHalf,0.)/uFall; if(p.y>uCen.y) d.y*=uTop; float k=1.-smoothstep(0.,1.,length(d)); return k*k; }`;
   const shared = { uL: L.pos, uR: L.radius, uBase: L.base, uOn: L.on, uMir: L.mirror };
 
   /* ================= geometry ================= */
@@ -188,7 +188,7 @@
   for (const k of ['common', 'happily']) { SHOW[k].parts[0].position.set(-.88, .2, -.3); SHOW[k].parts[1].position.set(.88, -.2, .3); }
   const flow = (f, list, t, swipe) => { const x = clamp(t, 0, 1) * (list.length - 1), i = Math.min(list.length - 2, Math.floor(x)), u = f.uniforms; u.uA.value.copy(list[i]); u.uB.value.copy(list[i + 1]); u.uMix.value = ease(clamp((x - i - .25) / .5, 0, 1)); u.uSwipe.value = swipe ? 1 : 0; };
   function play(s, t) { // the products run as you scroll
-    if (s.name === 'movie') { const f = s.parts[0].film.uniforms, h = .625 * TEX.movie.ratio, y = ease(clamp((t - .44) / .5, 0, 1)) * (1 - h); f.uA.value.set(0, 1 - h - y, 1, h); f.uMix.value = 0; }
+    if (s.name === 'movie') { const f = s.parts[0].film.uniforms, h = .625 * (TEX.movie?.ratio || 1), y = ease(clamp((t - .44) / .5, 0, 1)) * (1 - h); f.uA.value.set(0, 1 - h - y, 1, h); f.uMix.value = 0; }
     else if (s.name === 'mithi') flow(s.parts[0].film, [0, 1, 2, 3, 4].map(i => cell(0, i, 1, 5)), (t - .4) / .55);
     else if (s.name === 'habit') flow(s.parts[0].film, [0, 1, 2, 3, 4].map(i => cell(i % 3, Math.floor(i / 3), 3, 2)), (t - .12) / .72);
     else if (s.name === 'fitness') flow(s.parts[0].film, [0, 1, 2, 3].map(i => cell(0, i, 1, 4)), (t - .4) / .52);
@@ -234,7 +234,7 @@
       if (st.kind === 'plain') return bleed; const own = st.hot === undefined ? text[i] ?? text[0] : years;
       let r; if (st.live && small) { const top = PAGE.writing ? PAGE.writing.getBoundingClientRect().bottom + 14 : 150, seen = Math.min(PAGE.keys?.() ? h * .57 : h, window.visualViewport?.height || h); // stay above the phone's keyboard, which a framed page cannot measure
         return [pad, top, W - pad * 2, clamp(seen - top - 16, 150, W * 1.35)]; }
-      if (st.at) { if (small) { const hi = clamp(h - 62 - Math.max(text[0], text[PAGE.panels.length - 1]) - 60, 220, W * 1.5); r = [pad, 62, W - pad * 2, hi]; } else { const w = Math.min(W - pad * 2, (h - 250) * 2.35); r = [(W - w) / 2, 84, w, Math.min(h - 250, w / 1.9)]; } }
+      if (st.at) r = PAGE.nameRect(W, h);
       else if (small) r = [pad, 62, W - pad * 2, clamp(h - own - (st.kind === 'words' ? 92 : 40), 200, W * (st.kind === 'words' ? 1.12 : 1.45))]; else r = [W * .43, 88, W * .57 - pad, h - 88 - Math.max(70, h * .1)];
       if (st.kind === 'image') { const hh = Math.min(r[3], r[2] / photo), ww = hh * photo; r = [r[0] + (r[2] - ww) * (small ? .5 : .62), r[1] + (small ? (r[3] - hh) / 2 : 0), ww, hh]; }
       return r;
@@ -257,12 +257,26 @@
     if (STATES[stepNow()].kind === 'words') pick(b); else if (STATES[stepNow()].beats) PAGE.goBeat(b.r);
   }
 
+  /* ================= the opening ================= */
+  // One light in a dark room. Fifteen blocks tumble in and close around it, the middle one last.
+  // A short dark beat, then the light sweeps from left to right and the name turns over behind it.
+  const intro = { on: !calm && PAGE.step === 0, k: 0, sealed: false }, FLIPS = 1.36; intro.k = +intro.on;
+  for (const b of blocks) {
+    const q = s => { const v = Math.sin((b.i + 1) * s) * 43758.5453; return v - Math.floor(v) - .5; }, far = Math.hypot(b.c - 2, (b.r - 1) * 1.2);
+    b.from = { x: b.c === 2 ? [-.9, .25, .9][b.r] : (b.c - 2) * .8 + q(12.9) * .7, y: b.c === 2 ? [2.1, 2.7, -2.1][b.r] : (b.r - 1) * -1.2 + q(78.2) * .7, z: far ? .2 + (q(39.4) + .5) * .18 : .4, rx: q(4.1) * 3.6, ry: q(9.7) * 3.6, rz: q(23.3) * 1.8, at: .1 + (2.34 - far) * .15 };
+  }
+  // the lamp's strength over time: up, almost out as the last block lands, then a flash that settles
+  const glowAt = t => t < 1.12 ? 1 : t < FLIPS ? mix(1, .3, ease((t - 1.12) / (FLIPS - 1.12))) : 1 + .7 * Math.exp(-(t - FLIPS) * 2.4) - .7 * Math.exp(-(t - FLIPS) * 14);
+
   /* ================= every frame ================= */
   let time = 0, first = true, burst = 0, lastStep = 0, born = 0; const R = [0, 0, 1, 1], room = { full: 0, img: 0, wide: 0, gap: 1 }, cam = { x: 0, y: 0 }, lp = new Vector3(0, 0, 0);
   function flip(b, to, from, quick) { b.next = to; dress(b.back, b, to); b.t = 0; const w = STATES[to].kind === 'plain' || STATES[b.now]?.kind === 'plain'; b.axis = w ? 0 : STATES[to].grid || STATES[b.now]?.grid ? 1 : (to % 2); b.dir = from; b.quick = quick; b.wait = calm || quick ? 0 : (Math.hypot(b.c - 2 - hx, (b.r - 1 - hy) * 1.2) * .075); b.clicked = false; b.back.g.rotation.set(b.axis ? Math.PI : 0, b.axis ? 0 : Math.PI, 0); }
   let hx = 0, hy = 0, clearing = 0, wasAny = false; const joined = { photo: 0, wall: 0 };
   function frame(dt, draw = true) {
-    size(); time += dt; born += dt; L.time.value = time; const n = stepNow(), st = STATES[n], full = st.kind === 'plain';
+    size(); time += dt; born += dt; L.time.value = time;
+    if (intro.on && (stepNow() !== 0 || born > 3.1)) { intro.on = false; PAGE.lit(); } if (!intro.on && intro.k) intro.k = born > 3 ? 0 : near(intro.k, 0, 11, dt); // scrolling on ends it at once
+    if (intro.on && !intro.sealed && born > 1.24) { intro.sealed = true; rings.push({ x: blocks[7].x, y: blocks[7].y, t: 0 }); PAGE.click(0, 1); } if (intro.on && born > FLIPS + .3) PAGE.lit();
+    const n = stepNow(), st = STATES[n], full = st.kind === 'plain';
     if (st.beats && st.beat !== PAGE.beat) { if (PAGE.beat > st.beat && !calm) { const b = blocks[PAGE.beat * COLS + 2]; rings.push({ x: b.x, y: b.y, t: 0 }); PAGE.click(0, .7); } st.beat = PAGE.beat; } // the next row lights up with a ripple
     // the wall eases to its place
     const w = rectOf(n), gc = cols(n), gr = rows(n), tw = w[2] / gc / U, th = w[3] / gr / U; for (let i = 0; i < 4; i++) R[i] = first ? w[i] : near(R[i], w[i], 5.5, dt);
@@ -272,17 +286,18 @@
 
     // the light: your pointer, or a slow wander
     const held = performance.now() < hand.until; hand.on = near(hand.on, held && !calm ? 1 : 0, 3.5, dt); const wx = cx + Math.sin(time * .5) * cw * 1.9, wy = cy + Math.sin(time * .37 + 1) * chh * 1.1;
-    lp.x = near(lp.x, mix(wx, (hand.x - W / 2) / U, hand.on), 7, dt); lp.y = near(lp.y, mix(wy, (H / 2 - hand.y) / U, hand.on), 7, dt); L.pos.value.copy(lp); L.radius.value = Math.max(cw * 1.5, 1.05) * mix(1, 1.6, room.img); L.base.value = near(L.base.value, st.kind === 'text' ? .36 : .16, 4, dt);
-    const strike = calm ? 1 : born < .25 ? 0 : born < .33 ? .4 : born < .6 ? .08 : Math.min(1, .08 + (born - .6) * 1.1); L.on.value = strike;
-    key.intensity = mix(.12, 2.5, room.full) * strike; fillL.intensity = mix(.05, .75, room.full) * strike; scene.environmentIntensity = mix(.85, .8, room.full) * strike;
+    if (intro.on) { const s = ease(clamp((born - FLIPS + .1) / 1.1, 0, 1)); hand.on = 0; lp.x = cx + (born < FLIPS - .1 ? 0 : mix(-2.3, 1.2, s)) * cw; lp.y = cy + (born < FLIPS - .1 ? 0 : Math.sin(s * Math.PI) * .7) * chh; }
+    lp.x = near(lp.x, intro.on ? lp.x : mix(wx, (hand.x - W / 2) / U, hand.on), 7, dt); lp.y = near(lp.y, intro.on ? lp.y : mix(wy, (H / 2 - hand.y) / U, hand.on), 7, dt); L.pos.value.copy(lp); L.radius.value = Math.max(cw * 1.5, 1.05) * mix(1, 1.6, room.img); L.base.value = near(L.base.value, st.kind === 'text' ? .36 : .16, 4, dt);
+    const strike = intro.on ? glowAt(born) : calm || full ? 1 : clamp(.35 + born * 1.6, 0, 1); L.on.value = strike;
+    const dawnUp = intro.on ? Math.min(strike, ease(clamp(born / .5, 0, 1))) : strike; key.intensity = mix(.12, 2.5, room.full) * dawnUp; fillL.intensity = mix(.05, .75, room.full) * dawnUp; scene.environmentIntensity = mix(.85, .8, room.full) * dawnUp;
 
     // the blocks
     const pull = mix(1, .3, room.full), gap = mix(.045, .006, room.full), turning = [0]; for (const r of rings) r.t += dt; while (rings[0]?.t > 2) rings.shift();
     for (const b of blocks) {
       { const c = b.i % gc, r = Math.floor(b.i / gc), x = (w[0] - W / 2) / U + (c + .5) * tw, y = (H / 2 - w[1]) / U - (r + .5) * th; if (first) { b.x = x; b.y = y; b.w = tw; b.h = th; } else { b.x = near(b.x, x, 5.5, dt); b.y = near(b.y, y, 5.5, dt); b.w = near(b.w, tw, 5.5, dt); b.h = near(b.h, th, 5.5, dt); } }
-      if (b.now < 0) { b.now = calm ? n : BLANK; dress(b.front, b, b.now); }
+      if (b.now < 0) { b.now = intro.on ? BLANK : n; dress(b.front, b, b.now); }
       if (b.next < 0 && b.now !== n && same(b.now, n)) { b.now = b.front.state = n; } // same face: only the light moves
-      if (b.next < 0 && b.now !== n && (b.now !== BLANK || born > .75)) flip(b, n, goDir);
+      if (b.next < 0 && b.now !== n && (b.now !== BLANK || born > FLIPS || !intro.on)) { flip(b, n, goDir); if (intro.on) b.wait = b.c * .1 + b.r * .13; }
       if (st.live && b.next < 0 && b.now === n && b.front.ch !== st.rows[b.r][b.c]) flip(b, n, 1, true); // a new letter was typed
       let turn = 0, out = 0;
       if (b.next >= 0) {
@@ -295,13 +310,15 @@
       const cu = Math.min(b.w, b.h * 1.25), sx = b.w * (1 - gap), dx = lp.x - b.x, dy = lp.y - b.y, press = Math.exp(-(dx * dx + dy * dy) / (cu * cu * 2.2)) * hand.on * pull;
       let wave = 0; for (const r of rings) { const d = Math.hypot(b.x - r.x, b.y - r.y) / cu, u = r.t * 6 - d; if (u > 0) wave += Math.sin(Math.min(u, 6.28) * 1.6) * Math.exp(-u * .75) * .42; }
       const rest = calm ? 0 : Math.sin(time * .9 + b.c * .8 + b.r * 1.3) * .025 * pull * (1 - Math.max(joined.photo, joined.wall)), tz = (-press * .2 + rest + wave * pull + out * .9) * cu; b.z = near(b.z, tz, 14, dt); b.rx = near(b.rx, -dy / cu * press * .2, 10, dt); b.ry = near(b.ry, dx / cu * press * (gc < 5 ? .1 : .24), 10, dt);
-      b.g.position.set(b.x, b.y, b.z); b.g.scale.set(sx, sx, sx); b.g.rotation.set(b.rx + (b.axis ? turn * Math.PI * -b.dir : 0), b.ry + (b.axis ? 0 : turn * Math.PI * b.dir), 0);
+      const p = b.from, fly = intro.k ? Math.pow(1 - clamp((born - p.at) / .92, 0, 1), 2.6) * intro.k : 0; // how far it still is from its place
+      b.g.position.set(b.x + p.x * cw * 1.7 * fly, b.y + p.y * chh * 1.5 * fly, b.z + p.z * D * fly); b.g.scale.set(sx, sx, sx); b.g.rotation.set(b.rx + (b.axis ? turn * Math.PI * -b.dir : 0) + p.rx * fly, b.ry + (b.axis ? 0 : turn * Math.PI * b.dir) + p.ry * fly, p.rz * fly);
       for (const f of [b.front, b.back]) { if (f.state < 0) continue; const s = STATES[f.state], tall = (b.h - gap * b.w) / (f.A * sx); f.body.scale.y = f.glow.scale.y = f.print.scale.y = tall; const pw = (s.beats ? b.r <= s.beat : s.hot === undefined || s.hot === b.r) ? s.gain || 1 : .1; f.pow = near(f.pow, pw, 6, dt); f.body.material.uni.uPow.value = f.glow.material.uniforms.uPow.value = f.print.material.uniforms.uPow.value = f.pow; }
       b.pick = near(b.pick, b.want || 0, 9, dt); b.front.print.material.uniforms.uPick.value = b.pick;
     }
     burst = near(burst, turning[0], 8, dt); behind.position.set(cx, cy, -.75); { // inside a lone wall the light dies away just before the edge; behind the wide wall it runs on past it
       const e = clamp(room.wide * 1.6 - .3, 0, 1), hw = R[2] / U / 2, hh = R[3] / U / 2, sm = Math.min(cw, chh); behind.scale.set(mix(hw * 2, W / U * 2.2, e > 0 ? 1 : 0), mix(hh * 2, H / U * 2.2, e > 0 ? 1 : 0), 1);
-      F.uCen.value.set(cx, cy); F.uHalf.value.set(mix(hw - sm * .75, hw - tw * .1, e), mix(hh - sm * .75, hh - th * .1, e)); F.uFall.value.set(mix(sm * .72, tw * (small ? .9 : 1.25), e), mix(sm * .72, small ? Math.min(th * 1.7, room.gap) : th * 1.7, e)); } behind.material.uniforms.uTint.value.lerp(tmp.set(st.tint || st.color), first ? 1 : 1 - Math.exp(-dt * 5)); behind.material.uniforms.uPow.value = mix(((st.kind === 'text' ? .5 : .62) + burst * .5) * mix(1, .55, room.img), 0, room.full) * (1 - joined.photo * .92);
+      const open = intro.on ? ease(clamp((born - .25) / .85, 0, 1)) : 1; // the lamp is a point first, and spreads as the wall closes
+      F.uCen.value.set(cx, cy); F.uHalf.value.set(mix(hw - sm * .75, hw - tw * .1, e), mix(hh - sm * .75, hh - th * .1, e)); F.uFall.value.set(mix(sm * .72, tw * (small ? .9 : 1.25), e), mix(sm * .72, small ? Math.min(th * 1.7, room.gap) : th * 1.7, e)); F.uTop.value = mix(1, 1.9, open); if (open < 1) { F.uHalf.value.multiplyScalar(open); F.uFall.value.set(mix(sm * 1.9, F.uFall.value.x, open), mix(sm * 1.9, F.uFall.value.y, open)); } } behind.material.uniforms.uTint.value.lerp(tmp.set(st.tint || st.color), first ? 1 : 1 - Math.exp(-dt * 5)); behind.material.uniforms.uPow.value = mix(((st.kind === 'text' ? .5 : .62) + burst * .5) * mix(1, .55, room.img), 0, room.full) * (1 - joined.photo * .92) + (intro.on ? .72 * (1 - ease(clamp((born - .5) / .7, 0, 1))) : 0);
     dust.material.uniforms.uTint.value.copy(behind.material.uniforms.uTint.value); dust.material.uniforms.uShow.value = 1 - room.full; dust.visible = room.full < .6;
 
     // landed: the blocks close up into one picture, or one wall
@@ -352,16 +369,35 @@
   let ready = false; const mx = new Vector2(), tmp = new Color(), tv = new Vector3();
 
   /* ================= start ================= */
-  await Promise.race([Promise.all([...['pavan', 'movie', 'mithi', 'habit', 'common', 'happily', 'fitness'].map(load), fetch('fonts/mona-sans-blocks.woff2').then(r => r.arrayBuffer()).then(b => new FontFace('Block Sans', b).load()).then(f => document.fonts.add(f)).catch(() => {})]), new Promise(r => setTimeout(r, 9000))]);
-  for (const k in SHOW) SHOW[k].parts.forEach(p => p.film.uniforms.uMap.value = TEX[SHOW[k].sheet] || white);
-  size(); addEventListener('resize', () => wants = null); document.fonts.ready.then(() => wants = null); lp.set(-W / U / 2, H / U * .2, 0);
+  // The wall needs only the letters and its own materials. Pictures come in afterwards, so the light is never kept waiting.
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  size(); addEventListener('resize', () => wants = null); lp.set(0, 0, 0);
   PAGE.write = rows => { STATES[WRITE].rows = full(rows); wake(); }; PAGE.refit = () => { wants = null; wake(); };
-  window.wall3d = { frame, renderer, blocks, STATES, hand, get D() { return D; }, set born(v) { born = v; } };
-  frame(.016); document.documentElement.classList.add('live'); if (window.stillScene) return;
+  const face = fetch('fonts/mona-sans-blocks.woff2').then(r => r.arrayBuffer()).then(b => new FontFace('Block Sans', b).load()).then(f => document.fonts.add(f)).catch(() => {});
+  STATES[0].rows.join('').split('').forEach(ch => letterOf(ch, shapeOf(0))); // cut before they are needed
+  const warm = (...list) => Promise.all(list.map(o => renderer.compileAsync(o, camera, scene).catch(() => {}))); renderer.setRenderTarget(main);
+  for (const m of [down, up, shaft, finish]) { sheet.material = m; renderer.compile(post, flatCam); }
+  for (const k in SHOW) SHOW[k].parts.forEach(p => p.film.uniforms.uMap.value = white);
+  await Promise.race([Promise.all([face, warm(wall, behind, dust, floor)]), wait(4000)]);
+  window.wall3d = { frame, renderer, blocks, STATES, hand, intro, get D() { return D; }, get born() { return born; }, set born(v) { born = v; } };
+  frame(.016); document.documentElement.classList.remove('flat'); document.documentElement.classList.add('live');
+  document.fonts.ready.then(() => wants = null); face.then(() => STATES.forEach(st => { for (const k in st) if (k.startsWith('sheet')) delete st[k]; }));
+  (async () => { // the picture for this section first, then the photo, then the rest in page order
+    const now = SHOW[STATES[PAGE.step].show]?.sheet, order = [...new Set([now, 'pavan', 'movie', 'mithi', 'habit', 'common', 'happily', 'fitness'].filter(Boolean))];
+    for (const name of order) {
+      if (name !== now && name !== 'pavan') while (intro.on) await wait(100); // nothing heavy while the opening plays
+      try { await load(name); } catch { continue; }
+      renderer.initTexture(TEX[name]); for (const k in SHOW) if (SHOW[k].sheet === name) SHOW[k].parts.forEach(p => p.film.uniforms.uMap.value = TEX[name]);
+      if (name === 'pavan') { wants = null; whole.id2 = ''; blocks.forEach(b => [b.front, b.back].forEach(f => { if (STATES[f.state]?.kind === 'image') f.print.material.uniforms.uMap.value = TEX.pavan; })); }
+      PAGE.pictures = (PAGE.pictures || 0) + 1; wake(); await wait(30);
+    }
+    warm(world);
+  })();
+  if (window.stillScene) return;
   // full speed while anything moves, half when the page rests; and if the phone struggles, draw fewer pixels
   let last = 0, odd = false, slow = 0, count = 0; addEventListener('scroll', wake, { passive: true }); wake();
   renderer.setAnimationLoop(t => {
     if (document.hidden) { last = t; return; } odd = !odd; const busy = performance.now() < idleAt || blocks.some(b => b.next >= 0); if (!busy && odd) return;
     const dt = Math.min(.05, (t - last) / 1000 || .016); last = t; if (busy && born > 2) { slow += dt; if (++count === 50) { if (slow / 50 > .025 && quality > .55) { quality = quality > .85 ? .8 : .6; size(true); } slow = count = 0; } } frame(dt);
   });
-})();
+})().catch(e => { console.error(e); window.PAGE?.flat(); }); // no 3D, or something in it failed: show the name as tiles

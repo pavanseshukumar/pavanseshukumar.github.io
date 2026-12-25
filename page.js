@@ -4,6 +4,23 @@
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, stage = $('#stage'), panels = $$('.p'), last = panels.length - 1;
   const PAGE = window.PAGE = { writing: null, step: 0, local: .5, calm, panels, sound: false, beat: 0 };
+  /* ---------- the start ---------- */
+  const html = document.documentElement; setTimeout(() => html.classList.remove('boot'), 80);
+  // a refresh plays the opening again from the top; a link to a section, or the back button, goes straight there
+  try { if (!location.hash && performance.getEntriesByType('navigation')[0]?.type === 'reload') { history.scrollRestoration = 'manual'; scrollTo(0, 0); addEventListener('load', () => setTimeout(() => history.scrollRestoration = 'auto', 400)); } } catch {}
+  // where the name stands: x, y, width, height. blocks.js builds the wall in the same place.
+  const tall = matchMedia('(max-width:639px),(max-width:899px) and (orientation:portrait)');
+  PAGE.nameRect = (W = html.clientWidth, h = innerHeight) => {
+    const t = i => $('.t', panels.at(i)).offsetHeight, pad = tall.matches ? 14 : Math.max(24, Math.min(64, W * .044));
+    if (tall.matches) return [pad, 62, W - pad * 2, Math.max(220, Math.min(W * 1.5, h - 62 - Math.max(t(0), t(-1)) - 60))];
+    const w = Math.min(W - pad * 2, (h - 250) * 2.35); return [(W - w) / 2, 84, w, Math.min(h - 250, w / 1.9)];
+  };
+  const mark = () => { const [x, y, w, h] = PAGE.nameRect(); for (const [k, v] of [['--nx', x], ['--nt', y], ['--nw', w], ['--nh', h], ['--ny', y + h / 2]]) html.style.setProperty(k, v.toFixed(1) + 'px'); };
+  mark(); addEventListener('resize', mark); document.fonts?.ready.then(mark);
+  // the words come up with the light, or on their own if that takes long; if there is no 3D, show the tiles
+  PAGE.lit = () => html.classList.add('lit'); setTimeout(PAGE.lit, 2600);
+  PAGE.flat = () => { if (!html.classList.contains('live')) { html.classList.add('flat'); PAGE.lit(); } }; addEventListener('load', () => setTimeout(PAGE.flat, 9000));
+
   // Each panel holds the screen for its own length; a project stays longer than a line of text.
   const lens = panels.map(p => +p.dataset.len || 1), starts = lens.map((_, i) => lens.slice(0, i).reduce((a, b) => a + b, 0)), total = starts[last] + lens[last] - .64;
   stage.style.height = `calc(100svh + ${total} * 68svh)`;
@@ -22,7 +39,7 @@
     $('#line').style.scale = `${Math.min(1, scrollY / (stage.offsetHeight - innerHeight))} 1`;
     if (k === PAGE.step && onScroll.ran) return;
     if (onScroll.ran && PAGE.writing) PAGE.endWriting();
-    onScroll.ran = true; PAGE.step = k; $$('.said').forEach(s => s.textContent = 'Tap a block to see where I’ve used it.');
+    onScroll.ran = true; PAGE.step = k; if (k) PAGE.lit(); if (!html.classList.contains('live')) html.classList.toggle('mid', k > 0); $$('.said').forEach(s => s.textContent = 'Tap a block to see where I’ve used it.');
     panels.slice(k, k + 3).forEach(p => $$('.strip img', p).forEach(i => i.loading = 'eager')); // fetched just before they are needed
     panels.forEach((el, i) => { el.classList.toggle('on', i === k); el.classList.toggle('up', i > k); el.inert = i !== k; });
     document.body.classList.toggle('ink', 'ink' in panels[k].dataset);
@@ -72,9 +89,9 @@
   }
   function typed() {
     const raw = word.value.normalize('NFD').replace(/[\u0300-\u036f\ufe0f]/g, '').toUpperCase().replace(/['‘`]/g, '’').replace(/[❤♡💚💙💜🧡💛🖤]/gu, '♥'), ok = raw.replace(/[^A-Z0-9 !?&+.’♥-]/gu, ''), out = rowsOf(ok);
-    PAGE.write(Array.isArray(out) ? out : out.rows); hint.textContent = raw !== ok ? 'Only A to Z, numbers and ! ? & fit on a block' : out.over ? 'That’s all fifteen blocks' : ask;
+    PAGE.write?.(Array.isArray(out) ? out : out.rows); hint.textContent = raw !== ok ? 'Only A to Z, numbers and ! ? & fit on a block' : out.over ? 'That’s all fifteen blocks' : ask;
   }
-  PAGE.startWriting = () => { say.hidden = false; PAGE.writing = say; root.classList.add('writing'); word.value = ''; typed(); PAGE.refit?.(); word.focus({ preventScroll: true }); };
+  PAGE.startWriting = () => { if (!root.classList.contains('live')) return; say.hidden = false; PAGE.writing = say; root.classList.add('writing'); word.value = ''; typed(); PAGE.refit?.(); word.focus({ preventScroll: true }); };
   PAGE.endWriting = () => { if (!PAGE.writing) return; PAGE.writing = null; say.hidden = true; root.classList.remove('writing'); PAGE.refit?.(); if (root.contains($('#write'))) $('#write').focus({ preventScroll: true }); };
   $('#write').addEventListener('click', PAGE.startWriting); $('#back').addEventListener('click', PAGE.endWriting); word.addEventListener('input', typed);
   say.addEventListener('submit', e => { e.preventDefault(); word.blur(); }); say.addEventListener('keydown', e => { if (e.key === 'Escape') PAGE.endWriting(); });
