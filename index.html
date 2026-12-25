@@ -63,6 +63,15 @@ html:not(.js) #dawn,.mid #dawn{display:none}.live #dawn,.flat #dawn{opacity:0;vi
 .bar nav{display:flex;gap:clamp(16px,2.4vw,34px)}@media(max-width:639px){.bar nav{gap:min(6vw,26px)}}
 .bar nav a::after{content:"";position:absolute;translate:0 15px;width:0;height:2px;background:currentColor;transition:width .4s var(--ease)}
 .bar nav a:hover::after,.bar nav a[aria-current]::after{width:18px}
+/* The way back up is one of the wall's blocks. It comes in once there is somewhere to go back to. */
+.home{display:flex;align-items:center;gap:clamp(8px,1.4vw,16px)}
+.rise{position:relative;gap:7px;padding:0 14px 0 12px;min-width:44px;justify-content:center;isolation:isolate;color:#f5f5f0;transition:opacity .3s,translate .5s var(--ease),visibility 0s .3s}
+.rise::before{content:"";position:absolute;z-index:-1;inset:6px 0;border-radius:10px;background:linear-gradient(170deg,#232327,#0b0b0d 60%);box-shadow:inset 0 1px 0 rgb(255 255 255/.16),0 0 0 1px rgb(255 255 255/.09),0 6px 18px -6px rgb(0 0 0/.6);transition:scale .3s var(--ease),box-shadow .3s}
+.rise svg{color:var(--g,var(--lime));transition:translate .4s var(--ease)}
+.rise:hover svg{translate:0 -2px}.rise:active::before{scale:.95}
+.js .atop .rise,.js.writing .rise{opacity:0;visibility:hidden;translate:0 -8px;pointer-events:none}.js .bar:not(.atop) .rise{transition-delay:0s}
+html:not(.js) .rise{display:none}
+@media(max-width:374px){.rise{padding:0}.rise span{display:none}}
 html{scrollbar-color:#7fbf1f #0b0b0d}#look .view{scrollbar-width:thin;scrollbar-color:#7fbf1f transparent}
 .rail{display:none}
 /* On a phone it is a thin row along the bottom that only shows where you are. */
@@ -87,8 +96,8 @@ html{scrollbar-color:#7fbf1f #0b0b0d}#look .view{scrollbar-width:thin;scrollbar-
 }
 @media(max-width:420px){.bar a,.bar button{font-size:15px}}
 </style>
-<header class="bar">
-  <a href="#top" rel="home">Pavan</a>
+<header class="bar atop">
+  <div class="home"><a href="#top" rel="home">Pavan</a><a href="#top" class="rise" aria-label="Back to top"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 12.6V1.8M2 6.6l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Top</span></a></div>
   <nav aria-label="Main"><a href="#work">Work</a><a href="#career">Career</a><a href="#contact">Contact</a></nav>
 </header>
 <div class="rail" id="rail" aria-hidden="true"><div class="slot"></div><p></p></div>
@@ -106,8 +115,17 @@ h1 span{display:grid;place-items:center;min-height:1.5em;border-radius:clamp(8px
 .js:not(.flat) .still{display:none}
 .tools{display:flex;flex-wrap:wrap;gap:4px 18px;max-width:46ch}
 .js:not(.flat) .tools{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.made{display:grid;gap:8px}.made button{font-weight:600}
 html:not(.js) .said,.flat .said{display:none}
-.said{min-height:2.9em}
+.said{min-height:4.4em}.said b{display:block;font-weight:600;color:var(--lime)}
+.js:not(.flat) .made{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+@media(min-width:900px) and (min-height:560px){
+  .js:not(.flat) .made{position:static;clip-path:none;width:auto;height:auto;overflow:visible;grid-template-columns:repeat(2,minmax(0,max-content));gap:0 clamp(16px,2.2vw,36px)}
+  .js:not(.flat) .made span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .js:not(.flat) .made button{position:relative;min-height:38px;font-size:clamp(16px,1.25vw,18px);text-align:left;white-space:nowrap;opacity:.62;transition:opacity .3s,color .3s,translate .45s var(--ease)}
+  .js:not(.flat) .made button::before{content:"";position:absolute;left:-16px;top:50%;width:7px;height:7px;margin-top:-3px;border-radius:2px;background:var(--lime);box-shadow:0 0 10px var(--lime);scale:0;transition:scale .4s var(--ease)}
+  .js:not(.flat) .made button:hover{opacity:1}.js:not(.flat) .made .now button{opacity:1;color:var(--lime)}.js:not(.flat) .made .now button::before{scale:1}
+}
 /* With script on, every panel shares one pinned screen; the blocks change behind it. */
 /* As tall as what can be seen right now: a phone's address bar comes and goes. blocks.js measures this same box. */
 .js .pin{position:sticky;top:0;height:100vh;height:100svh;height:100dvh;overflow:hidden;transition:height .35s var(--ease)}
@@ -200,13 +218,29 @@ html:not(.live) .p.in.on{background:rgb(var(--c))}
   <p>The screen a product is judged on, the services that keep it up, and the pipeline that ships both. I’m a Senior Software Engineer at Carelon Global Solutions.</p>
   <p><a class="lnk" href="/Pavan-Seshu-Kumar-Resume-v10.pdf">Read my resume (PDF)</a></p></div>
 </section>
-<section class="p lit open" id="tools" aria-label="Tools for building">
-  <div class="t"><h2>What I build with</h2>
-  <p class="said">Tap a block to see where I’ve used it.</p><ul class="tools"><li>React</li><li>Next.js</li><li>TypeScript</li><li>JavaScript</li><li>Angular</li><li>React Native</li><li>Tailwind CSS</li><li>Redux</li><li>Node.js</li><li>Express</li><li>Java</li><li>Spring Boot</li><li>Python</li><li>FastAPI</li><li>GraphQL</li></ul></div>
+<section class="p lit open" id="tools" data-len="2.8" aria-label="My tools, at work">
+  <div class="t"><h2>My tools, at work</h2>
+  <ul class="tools"><li>React</li><li>Next.js</li><li>TypeScript</li><li>JavaScript</li><li>Tailwind CSS</li><li>React Native</li><li>Node.js</li><li>Python</li><li>FastAPI</li><li>REST APIs</li><li>MongoDB</li><li>Spring Boot</li><li>AI agents</li><li>AWS</li><li>CI/CD</li></ul>
+  <ul class="made">
+    <li><button type="button">Movie Release Board</button> <span>React, Next.js and JavaScript</span></li>
+    <li><button type="button">PlayGarage</button> <span>React, Next.js, JavaScript and Tailwind CSS</span></li>
+    <li><button type="button">S.V. Mithi Atelier</button> <span>React, Next.js, TypeScript and Tailwind CSS</span></li>
+    <li><button type="button">Habit Loop</button> <span>React Native and JavaScript</span></li>
+    <li><button type="button">Assess Pro</button> <span>React, Next.js, Tailwind CSS, Python, FastAPI, REST APIs and AI agents</span></li>
+    <li><button type="button">Happily Health</button> <span>React Native and Node.js</span></li>
+    <li><button type="button">AMC Ladder</button> <span>React, Next.js, Tailwind CSS and Node.js</span></li>
+    <li><button type="button">JS Fitness Coach</button> <span>React, Next.js and Tailwind CSS</span></li>
+    <li><button type="button">And more</button> <span>Angular, Redux, Express, Java, GraphQL, MySQL, Docker and Kubernetes</span></li>
+  </ul>
+  <p class="said">Scroll to see what each project is built with, or tap a block.</p></div>
 </section>
-<section class="p lit open" aria-label="Tools for running and leading">
-  <div class="t"><h2>How it runs, and who builds it</h2>
-  <p class="said">Tap a block to see where I’ve used it.</p><ul class="tools"><li>MongoDB</li><li>REST APIs</li><li>AWS</li><li>Docker</li><li>Kubernetes</li><li>CI/CD</li><li>AI agents</li><li>LLM apps</li><li>Prompting</li><li>Dev tooling</li><li>Discovery</li><li>Scoping</li><li>Team lead</li><li>Code review</li><li>Mentoring</li></ul></div>
+<section class="p lit story" id="results" data-len="1.8" style="--k:#b7ff3c" aria-label="Results">
+  <div class="t"><h2>What it adds up to</h2>
+  <div class="beats">
+    <p class="now"><b>8 years</b>Web and phone products since 2018. I’m now a Senior Software Engineer at Carelon Global Solutions.</p>
+    <p><b>Over 100,000 downloads</b>Happily Health on Google Play, where I led a front-end team of four.</p>
+    <p><b>About 40% faster</b>AMC Ladder, after I changed how its pages load. Over 1,000 people used it in the first three months.</p>
+  </div></div>
 </section>
 
 <section class="p hue" data-len="1.4" style="--c:176 14 32" id="work" aria-label="Movie Release Board">
@@ -234,6 +268,35 @@ html:not(.live) .p.in.on{background:rgb(var(--c))}
     <p><b>What changed</b>Opening it now answers the question. The week of 21 December shows 16 films in theatres and 19 on OTT apps.</p>
   </div></div>
 </section>
+<section class="p hue" data-len="1.4" style="--c:255 201 31" data-ink aria-label="PlayGarage">
+  <div class="t"><img class="still" loading="lazy" src="img/still-play.webp" alt="PlayGarage on a TV"><h2>PlayGarage</h2>
+  <p class="fig">35 party games for one shared screen.</p>
+  <p>Telugu film puzzles, housie, charades and IPL quizzes. Pass the phone or cast to the TV. Next.js and Tailwind CSS.</p>
+  <p class="go"><a class="btn" href="#playgarage-screens">See the screens</a><a class="lnk" href="https://playgarage.in/">Play it</a></p></div>
+</section>
+<section class="p in" id="playgarage-screens" style="--c:255 201 31" data-len="1.6" data-ink aria-label="PlayGarage, screens">
+  <div class="t"><h2>Thirty-five games, one screen</h2></div>
+  <ul class="strip">
+    <li class="wide"><button type="button" class="shot"><img src="img/s/play-home-wide.webp" width="1440" height="900" loading="lazy" decoding="async" alt="PlayGarage home, with every game"></button><p>Every game on one page, or let it pick for you</p></li>
+    <li class="slim"><button type="button" class="shot"><img src="img/s/play-home.webp" width="700" height="1515" loading="lazy" decoding="async" alt="PlayGarage home, with every game on a phone"></button><p>Every game on one page, or let it pick for you</p></li>
+    <li class="wide"><button type="button" class="shot"><img src="img/s/play-jumble-wide.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Jumble Rumble, mid-round"></button><p>Jumble Rumble: unscramble a Telugu film title against the clock</p></li>
+    <li class="slim"><button type="button" class="shot"><img src="img/s/play-jumble.webp" width="700" height="1515" loading="lazy" decoding="async" alt="Jumble Rumble, mid-round on a phone"></button><p>Jumble Rumble: unscramble a Telugu film title against the clock</p></li>
+    <li class="wide"><button type="button" class="shot"><img src="img/s/play-housie-wide.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Housie, with nine numbers called"></button><p>Housie: a new number every eight seconds, and it keeps the board</p></li>
+    <li class="slim"><button type="button" class="shot"><img src="img/s/play-housie.webp" width="700" height="1515" loading="lazy" decoding="async" alt="Housie, with nine numbers called on a phone"></button><p>Housie: a new number every eight seconds, and it keeps the board</p></li>
+    <li class="both"><button type="button" class="shot"><img src="img/s/play-twin.webp" width="700" height="1515" loading="lazy" decoding="async" alt="Twin Hunt, with pairs being found"></button><p>Twin Hunt: find a pair and go again</p></li>
+    <li class="both"><button type="button" class="shot"><img src="img/s/play-bomb.webp" width="700" height="1515" loading="lazy" decoding="async" alt="Pass the Bomb, with the fuse lit"></button><p>Pass the Bomb: answer, then hand it to your left</p></li>
+    <li class="both"><button type="button" class="shot"><img src="img/s/play-frozen.webp" width="700" height="1515" loading="lazy" decoding="async" alt="Frozen Brains, with a phrase to say out loud"></button><p>Frozen Brains: say it out loud until it makes sense</p></li>
+  </ul>
+</section>
+<section class="p lit story" id="playgarage-why" data-len="1.8" style="--k:#ffd23a" aria-label="PlayGarage, why it works this way">
+  <div class="t"><h2>Why PlayGarage needs only one screen</h2>
+  <div class="beats">
+    <p class="now"><b>The problem</b>Party games often want an app or a phone for every person. I wanted a room to start playing on whatever screen was already there.</p>
+    <p><b>What I decided</b>Every game runs on one shared screen. The film, song and cricket facts ship with the site, so most games still work with no connection.</p>
+    <p><b>What changed</b>It has 35 games now. Game Night plays three to five of them in a row, with the same teams and one running score.</p>
+  </div></div>
+</section>
+
 <section class="p hue" data-len="1.6" style="--c:222 206 180" data-ink aria-label="S.V. Mithi Atelier">
   <div class="t"><img class="still" loading="lazy" src="img/still-mithi.webp" alt="svmithi.com on a laptop"><h2>S.V. Mithi Atelier</h2>
   <p class="fig">An interior design studio’s site that opens through a carved lattice.</p>
@@ -354,15 +417,6 @@ html:not(.live) .p.in.on{background:rgb(var(--c))}
     <li class="wide"><button type="button" class="shot"><img src="img/s/fitness-slots-wide.webp" width="1379" height="862" loading="lazy" decoding="async" alt="Times to book, with some already taken"></button><p>Free times to pick, with booked ones crossed out</p></li>
     <li class="slim"><button type="button" class="shot"><img src="img/s/fitness-slots.webp" width="488" height="992" loading="lazy" decoding="async" alt="Times to book on a phone, with some already taken"></button><p>Free times to pick, with booked ones crossed out</p></li>
   </ul>
-</section>
-
-<section class="p lit" style="--k:#45ead0" aria-label="MyCLNQ">
-  <div class="t"><h2>MyCLNQ</h2>
-  <p>Average waits dropped 25% with clinic search, booking and family records in one app. It held 99.9% uptime at peak. React Native and Node.js.</p></div>
-</section>
-<section class="p lit" style="--k:#ff8455" aria-label="CredR">
-  <div class="t"><h2>CredR</h2>
-  <p>Production errors fell 35% on this used bike marketplace. My dealer tool also saved its team about 15 hours a week. React and Node.js.</p></div>
 </section>
 
 <section class="p lit" id="career" aria-label="2014 to 2018">
