@@ -11,8 +11,9 @@
  * been written yet the field is simply absent, and the page renders one fewer
  * section rather than a paragraph nobody wrote.
  *
- * `links` are the live URLs already published on this site before the
- * rewrite; the two projects without a public address carry none.
+ * `links` holds only addresses that still open. AMC Ladder, CredR and MyCLNQ
+ * lost theirs in December 2026: the first two sites no longer resolve, and
+ * the third is no longer found on Google Play.
  */
 
 /** Selects the generated composition in components/visuals/ProjectVisual.tsx. */
@@ -207,7 +208,7 @@ export const projects: readonly Project[] = [
     ],
     visualType: "analytics",
     featured: false,
-    links: [{ label: "Visit site", href: "https://www.amcladder.com/" }],
+    links: [],
     caseStudy: {
       overview:
         "A scalable exam preparation platform for the AMC CAT, launched and grown to 1,000+ active users in its first three months.",
@@ -283,7 +284,7 @@ export const projects: readonly Project[] = [
     ],
     visualType: "marketplace",
     featured: false,
-    links: [{ label: "Visit site", href: "https://www.credr.com" }],
+    links: [],
     caseStudy: {
       overview:
         "A used two-wheeler marketplace: platform stability on the storefront, and an internal dealer tool behind it.",
@@ -318,12 +319,7 @@ export const projects: readonly Project[] = [
     ],
     visualType: "care",
     featured: false,
-    links: [
-      {
-        label: "Google Play",
-        href: "https://play.google.com/store/search?q=myclnq&c=apps&hl=en",
-      },
-    ],
+    links: [],
     caseStudy: {
       overview:
         "A family healthcare application: booking, clinic discovery and records, held to 99.9% uptime at peak.",

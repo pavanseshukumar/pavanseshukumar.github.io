@@ -9,23 +9,13 @@ import { Reveal } from "@/components/motion/Reveal";
 /**
  * One project, at length.
  *
- * The page is built from the six case-study sections, but it only renders the
- * ones that have been written. Overview, implementation and impact exist for
- * every project; problem, approach and architecture are waiting for real
- * write-ups, and an empty section is better than an invented one — so the
- * page says so plainly instead of padding itself out.
+ * Shows the overview, capabilities, implementation and impact. Problem,
+ * approach and architecture have no write-ups yet, so the page leaves them
+ * out rather than inventing them.
  */
 export function CaseStudy({ project }: { project: Project }) {
   const index = projects.findIndex((entry) => entry.slug === project.slug);
   const next = projects[(index + 1) % projects.length];
-
-  const pending = (
-    [
-      ["Problem", project.caseStudy.problem],
-      ["Approach", project.caseStudy.approach],
-      ["Architecture", project.caseStudy.architecture],
-    ] as const
-  ).filter(([, body]) => !body);
 
   return (
     <main className="bg-void pb-24 pt-28 md:pt-36">
@@ -184,18 +174,6 @@ export function CaseStudy({ project }: { project: Project }) {
             ))}
           </dl>
         </Section>
-
-        {/* ---------- What is not written yet ---------- */}
-        {pending.length > 0 ? (
-          <div className="mt-20 border-t border-line pt-4">
-            <p className="label text-muted">In progress</p>
-            <p className="mt-3 max-w-[52ch] text-ink/50">
-              {`${pending
-                .map(([name]) => name)
-                .join(", ")} are still being written up. They will appear here rather than be paraphrased from memory.`}
-            </p>
-          </div>
-        ) : null}
 
         {/* ---------- Next ---------- */}
         <nav
