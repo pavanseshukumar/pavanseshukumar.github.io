@@ -24,7 +24,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23050505'/%3E%3Cg fill='%23b7ff3c'%3E%3Cpath d='M4 7h4v5H4zM9 7h4v5H9zM19 7h4v5h-4zM4 13h4v5H4zM14 13h4v5h-4zM24 13h4v5h-4zM9 19h4v5H9zM14 19h4v5h-4zM24 19h4v5h-4z'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&display=swap">
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js','boot')</script>
 <style>
 /* One idea: PAVAN SESHU KUMAR is five letters, three times. Fifteen blocks tell the whole page.
    Black room, one lime light. Each project floods the blocks with its own colour. */
@@ -40,6 +40,13 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 :focus-visible{outline:2px solid var(--lime);outline-offset:4px;border-radius:4px}
 #gl{position:fixed;inset:0 auto auto 0;width:100%;height:100vh;height:100lvh;opacity:0;transition:opacity .4s;touch-action:pan-y}
 .live #gl{opacity:1}
+/* First paint: a dark room with one light on. The 3D wall takes over from here and closes around that light. */
+#dawn{position:fixed;left:50%;top:var(--ny,43svh);width:min(96vw,760px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,#f7ffe6 0,#dcff94 4%,#a9f733 9%,rgb(122 196 20/.5) 20%,rgb(74 128 8/.2) 40%,rgb(44 80 3/.085) 58%,rgb(30 56 2/.03) 76%,transparent 100%);transition:opacity .45s;animation:dawn 1.5s cubic-bezier(.16,1,.3,1) both,breathe 1.9s 1.5s ease-in-out infinite alternate}
+@keyframes dawn{from{opacity:0;scale:.12}}
+@keyframes breathe{to{scale:1.13}}
+html:not(.js) #dawn,.mid #dawn{display:none}.live #dawn,.flat #dawn{opacity:0;visibility:hidden;transition:opacity .45s,visibility 0s .45s}
+.boot *{transition:none!important}
+.mid #gl{transition:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:26px;background:var(--t);color:#0a0a0a;font-weight:600;text-decoration:none;transition:background .3s,color .3s,scale .3s var(--ease)}
 .btn:hover{background:var(--lime);color:#0a0a0a}.btn:active{scale:.96}
 .ink .btn{background:#0b0b0f;color:#fff}.ink .btn:hover{background:#000;color:#fff}
@@ -48,6 +55,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
+<div id="dawn" aria-hidden="true"></div>
 
 <style>
 .bar{position:fixed;z-index:5;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px var(--pad);pointer-events:none}
@@ -71,12 +79,14 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 .p .fig{font-size:clamp(19px,1.6vw,24px);line-height:1.3;font-weight:550;max-width:30ch}
 .p small{font-size:14px;opacity:.75}
 .go{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;margin-top:4px}
-h1{display:grid;grid-template-columns:repeat(5,1fr);font:700 17vw/1.35 "Block Sans","Instrument Sans",Arial,sans-serif;text-align:center;color:var(--lime);padding-bottom:4vh}
+/* Without 3D the name is fifteen lit tiles. With it, the wall draws the name and these letters are only read aloud. */
+h1{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(5px,.7vw,10px);margin-bottom:4vh;font:700 13vw/1 "Block Sans","Instrument Sans",Arial,sans-serif;color:var(--lime);background:radial-gradient(closest-side,rgb(166 255 46/.8),rgb(110 180 10/.35) 60%,transparent)}
+h1 span{display:grid;place-items:center;min-height:1.5em;border-radius:clamp(8px,1vw,14px);background:linear-gradient(160deg,#1c1c1f,#0b0b0d 55%);box-shadow:inset 0 1px 0 rgb(255 255 255/.12);text-shadow:0 0 .45em rgb(166 255 46/.55)}
 .still{width:auto;height:auto;max-width:min(100%,520px);max-height:42svh;border-radius:14px}
-.live .still{display:none}
+.js:not(.flat) .still{display:none}
 .tools{display:flex;flex-wrap:wrap;gap:4px 18px;max-width:46ch}
-.live .tools{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-html:not(.live) .said{display:none}
+.js:not(.flat) .tools{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+html:not(.js) .said,.flat .said{display:none}
 .said{min-height:2.9em}
 /* With script on, every panel shares one pinned screen; the blocks change behind it. */
 .js .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
@@ -89,14 +99,17 @@ html:not(.live) .said{display:none}
 .js .on .t>*{opacity:1;transform:none;transition:opacity .7s calc(.22s + var(--i,0)*.07s),transform 1s calc(.22s + var(--i,0)*.07s) var(--ease)}
 .t{display:grid;gap:14px}
 .t>:nth-child(2){--i:1}.t>:nth-child(3){--i:2}.t>:nth-child(4){--i:3}.t>:nth-child(5){--i:4}
-.js h1{position:absolute;inset:80px var(--pad) auto;transition:opacity .5s}
-.live h1{opacity:0;transition:none}
+.js h1{position:absolute;left:var(--nx,0);top:var(--nt,80px);width:var(--nw,100%);height:var(--nh,auto);margin:0;font-size:calc(var(--nw,100vw)*.12);transition:opacity .3s}
+.js:not(.flat) h1,.js #top:not(.on) h1{opacity:0;transition:none}
+.js h1 span{min-height:0}
+.js:not(.lit) #top .go{visibility:hidden}
+.js:not(.lit) #top .t>*{opacity:0;transform:translateY(18px);transition:none}
 .beats{display:grid;gap:16px}
 .beats b{display:block;font-weight:600;color:var(--k);margin-bottom:2px}
 .js .beats p{opacity:.64;transition:opacity .5s}.js .beats .now{opacity:1}
 .src{font-size:16px!important;opacity:.8}
 #write{text-decoration:underline;text-decoration-thickness:1px}
-html:not(.live) #write{display:none}
+html:not(.js) #write,.flat #write{display:none}
 .say{position:fixed;z-index:6;inset:58px var(--pad) auto;display:grid;gap:8px;max-width:560px}.say[hidden]{display:none}
 .say label{font-weight:600;font-size:17px;line-height:1.3}
 .say div{display:flex;gap:10px}
@@ -131,7 +144,7 @@ html:not(.live) .p.in.on{background:rgb(var(--c))}
 #look .long img{width:min(100%,1200px)}
 .js .p.open .t{background:none!important}
 .foot{display:flex;flex-wrap:wrap;gap:0 22px}
-@media(max-width:639px),(max-width:899px) and (orientation:portrait){.strip .slim{display:grid}.strip .wide{display:none}.js .p.hue .t{padding-top:54px}.in{--h:clamp(230px,calc(100svh - 266px - var(--less,0px)),720px)}.js .beats p{grid-area:1/1;opacity:0;transition:opacity .25s}.js .beats .now{opacity:1;transition:opacity .5s .2s}.js .p.lit .t{padding-top:44px;margin:0 calc(var(--pad)*-1) -40px;padding-inline:var(--pad);padding-bottom:40px;background:linear-gradient(#05050500,#050505 40px)}}
+@media(max-width:639px),(max-width:899px) and (orientation:portrait){.js h1{font-size:calc(var(--nw,100vw)*.17)}.strip .slim{display:grid}.strip .wide{display:none}.js .p.hue .t{padding-top:54px}.in{--h:clamp(230px,calc(100svh - 266px - var(--less,0px)),720px)}.js .beats p{grid-area:1/1;opacity:0;transition:opacity .25s}.js .beats .now{opacity:1;transition:opacity .5s .2s}.js .p.lit .t{padding-top:44px;margin:0 calc(var(--pad)*-1) -40px;padding-inline:var(--pad);padding-bottom:40px;background:linear-gradient(#05050500,#050505 40px)}}
 @media(min-width:900px),(min-width:640px) and (orientation:landscape){
   .js .p.in{padding:84px var(--pad) 34px}.in{--h:min(clamp(170px,calc(100svh - 296px - var(--less,0px)),700px),38vw)}
   #look .fit img{width:auto;height:calc(100vh - 128px)}
@@ -140,7 +153,6 @@ html:not(.live) .p.in.on{background:rgb(var(--c))}
   .p.hue .t::before{inset:-100vh -14vw -100vh calc(var(--pad)*-1);background:linear-gradient(90deg,rgb(var(--c)/.92) 66%,rgb(var(--c)/0))}
   .wide .t{grid-template-columns:1fr auto;align-items:end;gap:10px 40px}
   .wide .t p{font-size:20px}.wide .t .go{grid-column:2;grid-row:1/3}
-  h1{font-size:12vw;line-height:1.1}
   .t{gap:20px}
   .say{inset:auto var(--pad) 40px;width:min(560px,calc(100vw - 2*var(--pad)))}
 }
