@@ -10,13 +10,14 @@
   try { if (!location.hash && performance.getEntriesByType('navigation')[0]?.type === 'reload') { history.scrollRestoration = 'manual'; scrollTo(0, 0); addEventListener('load', () => setTimeout(() => history.scrollRestoration = 'auto', 400)); } } catch {}
   // where the name stands: x, y, width, height. blocks.js builds the wall in the same place.
   const tall = matchMedia('(max-width:639px),(max-width:899px) and (orientation:portrait)');
-  PAGE.nameRect = (W = html.clientWidth, h = innerHeight) => {
+  const pin = $('.pin'); PAGE.view = () => pin.clientHeight || innerHeight; // the height that can be seen, for the words and the wall alike
+  PAGE.nameRect = (W = html.clientWidth, h = PAGE.view()) => {
     const t = i => $('.t', panels.at(i)).offsetHeight, pad = tall.matches ? 14 : Math.max(24, Math.min(64, W * .044));
     if (tall.matches) return [pad, 62, W - pad * 2, Math.max(220, Math.min(W * 1.5, h - 62 - Math.max(t(0), t(-1)) - 60))];
     const w = Math.min(W - pad * 2, (h - 250) * 2.35); return [(W - w) / 2, 84, w, Math.min(h - 250, w / 1.9)];
   };
   const mark = () => { const [x, y, w, h] = PAGE.nameRect(); for (const [k, v] of [['--nx', x], ['--nt', y], ['--nw', w], ['--nh', h], ['--ny', y + h / 2]]) html.style.setProperty(k, v.toFixed(1) + 'px'); };
-  mark(); addEventListener('resize', mark); document.fonts?.ready.then(mark);
+  mark(); addEventListener('resize', mark); if (window.ResizeObserver) new ResizeObserver(() => { mark(); PAGE.refit?.(); }).observe(pin); document.fonts?.ready.then(mark);
   // the words come up with the light, or on their own if that takes long; if there is no 3D, show the tiles
   PAGE.lit = () => html.classList.add('lit'); setTimeout(PAGE.lit, 2600);
   PAGE.flat = () => { if (!html.classList.contains('live')) { html.classList.add('flat'); PAGE.lit(); } }; addEventListener('load', () => setTimeout(PAGE.flat, 9000));
@@ -24,7 +25,7 @@
   // Each panel holds the screen for its own length; a project stays longer than a line of text.
   const lens = panels.map(p => +p.dataset.len || 1), starts = lens.map((_, i) => lens.slice(0, i).reduce((a, b) => a + b, 0)), total = starts[last] + lens[last] - .64;
   stage.style.height = `calc(100svh + ${total} * 68svh)`;
-  const unit = () => (stage.offsetHeight - innerHeight) / total;
+  const unit = () => stage.offsetHeight / (1 + total * .68) * .68; // the same whether or not the address bar is showing
   // k may carry a fraction: 4.5 is half a panel further on than where 4 lands
   PAGE.goTo = (k, how = 'smooth') => { const i = Math.min(last, Math.round(k)), land = panels[i].classList.contains('in') ? -.32 : 0; scrollTo({ top: Math.max(0, (starts[i] + land + (k - i) * lens[i]) * unit() + 1), behavior: calm ? 'auto' : how }); };
 
@@ -40,7 +41,7 @@
     tag.textContent = panels[k].getAttribute('aria-label'); tag.style.top = e.clientY - rail.getBoundingClientRect().top + 'px'; bits.forEach((i, j) => i.classList.toggle('over', j === k));
     if (press === 'go') PAGE.goTo(k, 'instant'); else if (press === 'drag') scrollTo({ top: (y * sum - .5) * unit(), behavior: 'instant' });
   }
-  let grip = null;
+  let grip = null; const tone = $('meta[name="theme-color"]'); // the phone's own bars take the section's colour
   rail.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); grip = e.clientY; rail.setPointerCapture(e.pointerId); railTo(e, 'go'); });
   rail.addEventListener('pointermove', e => { const moving = grip !== null && (rail.classList.contains('held') || Math.abs(e.clientY - grip) > 4); if (moving) rail.classList.add('held'); railTo(e, moving && 'drag'); });
   for (const t of ['pointerup', 'pointercancel']) rail.addEventListener(t, () => { grip = null; rail.classList.remove('held'); });
@@ -56,7 +57,7 @@
     panels.slice(k, k + 3).forEach(p => $$('.strip img', p).forEach(i => i.loading = 'eager')); // fetched just before they are needed
     panels.forEach((el, i) => { el.classList.toggle('on', i === k); el.classList.toggle('up', i > k); el.inert = i !== k; });
     document.body.classList.toggle('ink', 'ink' in panels[k].dataset);
-    bits.forEach((el, i) => { el.classList.toggle('now', i === k); el.classList.toggle('past', i < k); }); html.style.setProperty('--g', shade(panels[k])); html.style.setProperty('--s', panels[k].matches('.hue,.in') ? 'rgb(0 0 0/.36)' : 'rgb(255 255 255/.17)');
+    bits.forEach((el, i) => { el.classList.toggle('now', i === k); el.classList.toggle('past', i < k); }); html.style.setProperty('--g', shade(panels[k])); if (tone) tone.content = panels[k].matches('.hue,.in') ? `rgb(${panels[k].style.getPropertyValue('--c').trim().split(/\s+/).join(',')})` : '#050505'; html.style.setProperty('--s', panels[k].matches('.hue,.in') ? 'rgb(0 0 0/.36)' : 'rgb(255 255 255/.17)');
     document.documentElement.style.setProperty('--t', 'ink' in panels[k].dataset ? '#0b0b0f' : '#f5f5f0');
     const marks = ['work', 'career', 'contact'].map(id => panels.findIndex(p => p.id === id)); let here = -1; marks.forEach((m, i) => { if (k >= m) here = i; });
     $$('.bar nav a').forEach((a, i) => i === here ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));

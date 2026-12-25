@@ -109,7 +109,8 @@ h1 span{display:grid;place-items:center;min-height:1.5em;border-radius:clamp(8px
 html:not(.js) .said,.flat .said{display:none}
 .said{min-height:2.9em}
 /* With script on, every panel shares one pinned screen; the blocks change behind it. */
-.js .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+/* As tall as what can be seen right now: a phone's address bar comes and goes. blocks.js measures this same box. */
+.js .pin{position:sticky;top:0;height:100vh;height:100svh;height:100dvh;overflow:hidden;transition:height .35s var(--ease)}
 .js .p{position:absolute;inset:0;visibility:hidden;transition:visibility 0s .45s;pointer-events:none;padding-bottom:max(26px,env(safe-area-inset-bottom,0px))}
 .js .p.on{visibility:visible;transition-delay:0s}
 .js .p a,.js .p button{pointer-events:auto}

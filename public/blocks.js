@@ -227,9 +227,9 @@
   const blit = (m, src, dst, px) => { m.uniforms.uMap.value = src; if (px) m.uniforms.uPx.value.set(1 / px.width, 1 / px.height); sheet.material = m; renderer.setRenderTarget(dst); renderer.render(post, flatCam); };
 
   /* ================= where the wall stands at each step ================= */
-  let wants = null; const seen = innerHeight; void seen;
+  let wants = null;
   function places() { // a rectangle in CSS pixels for every step
-    const h = innerHeight, pad = small ? 14 : clamp(W * .044, 24, 64), bleed = [-W * .03, -h * .03, W * 1.06, h * 1.06], photo = TEX.pavan?.ratio || .753;
+    const h = PAGE.view(), pad = small ? 14 : clamp(W * .044, 24, 64), bleed = [-W * .03, -h * .03, W * 1.06, h * 1.06], photo = TEX.pavan?.ratio || .753;
     const text = PAGE.panels.map(p => p.querySelector('.t').offsetHeight), years = Math.max(...PAGE.panels.map((_, i) => STATES[i].hot === undefined ? 0 : text[i]));
     return STATES.map((st, i) => {
       if (st.kind === 'plain') return bleed; const own = st.hot === undefined ? text[i] ?? text[0] : years;
@@ -341,7 +341,7 @@
     for (const k in SHOW) {
       const s = SHOW[k], want = s.step === n ? 1 : 0; if (want && s.in < .02) s.from = goDir; if (!want && s.in > .98) s.from = -goDir; const z0 = s.in; s.v += ((want - s.in) * (want ? 46 : 60) - s.v * (want ? 11.5 : 14)) * dt; s.in = calm ? want : clamp(s.in + s.v * dt, 0, 1.08); if (!want && s.in < .004) s.in = 0; void z0;
       s.g.visible = s.in > .003; if (!s.g.visible) continue; any = true; const t = want ? local : (n > s.step ? 1 : 0), e = s.in; s.t = near(s.t ?? t, t, 8, dt); if (!hand.down || !want) { s.a += s.av * dt; s.av *= Math.exp(-dt * 3); s.a = near(s.a, 0, Math.abs(s.av) < .4 ? 1.6 : 0, dt); }
-      const h = innerHeight, tH = PAGE.panels[s.step].querySelector('.t').offsetHeight, bx = small ? [W * .5, (62 + h - tH + 12) / 2, W * .94, h - tH - 50] : [W * .685, h * .53, W * .51, h * .82], lapt = !!s.parts[0].lid, s0 = Math.min(bx[2] / U / s.w, bx[3] / U / s.h), zf = .5 + s0 * (lapt ? 1.75 : 1) + clearing, per = (D - zf) / D, sc = s0 * per;
+      const h = PAGE.view(), tH = PAGE.panels[s.step].querySelector('.t').offsetHeight, bx = small ? [W * .5, (62 + h - tH + 12) / 2, W * .94, h - tH - 50] : [W * .685, h * .53, W * .51, h * .82], lapt = !!s.parts[0].lid, s0 = Math.min(bx[2] / U / s.w, bx[3] / U / s.h), zf = .5 + s0 * (lapt ? 1.75 : 1) + clearing, per = (D - zf) / D, sc = s0 * per;
       s.g.scale.setScalar(sc); s.g.position.set((bx[0] - W / 2) / U * per, (H / 2 - bx[1]) / U * per - (1 - e) * s.from * h / U * 1.05 - (lapt ? sc * 1.05 : 0), zf + (1 - Math.min(1, e)) * 1.2);
       const sway = s.t - .36, m = mx.x * .12; s.g.rotation.x = (lapt ? .2 : -.02) + sway * (lapt ? .08 : -.08) + (1 - e) * .5 * s.from - mx.y * .1; s.spin.rotation.y = s.yaw - sway * s.sway * .26 + s.a + m + (1 - e) * 1.1 * s.sway; if (k === 'habit') s.spin.rotation.z = .03;
       if (lapt) s.parts[0].lid.rotation.x = mix(Math.PI / 2 - .03, -.16, ease(clamp((e - .45) / .55, 0, 1))); else if (s.parts[1]) { s.parts[0].position.y = .16 + sway * .3; s.parts[1].position.y = -.16 - sway * .3; s.parts[0].rotation.y = .08; s.parts[1].rotation.y = -.07; }
