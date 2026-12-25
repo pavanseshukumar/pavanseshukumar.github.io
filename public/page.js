@@ -1,9 +1,9 @@
-// Scroll steps, panels, links, sound and copy. Works with or without the 3D wall.
+// Scroll steps, the block scrollbar, panels, links and copy. Works with or without the 3D wall.
 // blocks.js reads window.PAGE for the scroll position and tells it when a block is tapped.
 {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, stage = $('#stage'), panels = $$('.p'), last = panels.length - 1;
-  const PAGE = window.PAGE = { writing: null, step: 0, local: .5, calm, panels, sound: false, beat: 0 };
+  const PAGE = window.PAGE = { writing: null, step: 0, local: .5, calm, panels, beat: 0 };
   /* ---------- the start ---------- */
   const html = document.documentElement; setTimeout(() => html.classList.remove('boot'), 80);
   // a refresh plays the opening again from the top; a link to a section, or the back button, goes straight there
@@ -32,17 +32,31 @@
   const beats = panels.map(p => $$('.beats p', p));
   PAGE.goBeat = b => scrollTo({ top: (starts[PAGE.step] - .5 + (b + .5) / 3 * lens[PAGE.step]) * unit() + 1, behavior: calm ? 'auto' : 'smooth' });
 
+  /* ---------- the scrollbar: one small block for each section, lit in that section's colour ---------- */
+  const rail = $('#rail'), slot = $('.slot', rail), tag = $('p', rail), sum = starts[last] + lens[last];
+  const shade = p => p.style.getPropertyValue('--k').trim() || ('ink' in p.dataset ? '#fffdf6' : p.matches('.hue,.in') ? '#fff' : '#b7ff3c'), bits = lens.map(n => { const i = document.createElement('i'); i.style.setProperty('--n', n); slot.append(i); return i; });
+  function railTo(e, press) { // press a block to go to its section; hold and move to scroll through the page
+    const y = Math.max(0, Math.min(.9999, (e.clientY - slot.getBoundingClientRect().top - 3) / (slot.offsetHeight - 6))), b = bits.findIndex(i => e.clientY < i.getBoundingClientRect().bottom + 1.5), k = b < 0 ? last : b;
+    tag.textContent = panels[k].getAttribute('aria-label'); tag.style.top = e.clientY - rail.getBoundingClientRect().top + 'px'; bits.forEach((i, j) => i.classList.toggle('over', j === k));
+    if (press === 'go') PAGE.goTo(k, 'instant'); else if (press === 'drag') scrollTo({ top: (y * sum - .5) * unit(), behavior: 'instant' });
+  }
+  let grip = null;
+  rail.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); grip = e.clientY; rail.setPointerCapture(e.pointerId); railTo(e, 'go'); });
+  rail.addEventListener('pointermove', e => { const moving = grip !== null && (rail.classList.contains('held') || Math.abs(e.clientY - grip) > 4); if (moving) rail.classList.add('held'); railTo(e, moving && 'drag'); });
+  for (const t of ['pointerup', 'pointercancel']) rail.addEventListener(t, () => { grip = null; rail.classList.remove('held'); });
+  rail.addEventListener('pointerleave', () => bits.forEach(i => i.classList.remove('over')));
+
   function onScroll() {
     const u = Math.max(0, scrollY / unit()) + .5; let k = last; while (k && u < starts[k]) k--;
     PAGE.local = Math.min(1, (u - starts[k]) / lens[k]); roll();
     PAGE.beat = Math.max(0, Math.min(2, Math.floor(PAGE.local * 3))); beats[k].forEach((p, i) => p.classList.toggle('now', i === PAGE.beat));
-    $('#line').style.scale = `${Math.min(1, scrollY / (stage.offsetHeight - innerHeight))} 1`;
     if (k === PAGE.step && onScroll.ran) return;
     if (onScroll.ran && PAGE.writing) PAGE.endWriting();
     onScroll.ran = true; PAGE.step = k; if (k) PAGE.lit(); if (!html.classList.contains('live')) html.classList.toggle('mid', k > 0); $$('.said').forEach(s => s.textContent = 'Tap a block to see where I’ve used it.');
     panels.slice(k, k + 3).forEach(p => $$('.strip img', p).forEach(i => i.loading = 'eager')); // fetched just before they are needed
     panels.forEach((el, i) => { el.classList.toggle('on', i === k); el.classList.toggle('up', i > k); el.inert = i !== k; });
     document.body.classList.toggle('ink', 'ink' in panels[k].dataset);
+    bits.forEach((el, i) => { el.classList.toggle('now', i === k); el.classList.toggle('past', i < k); }); html.style.setProperty('--g', shade(panels[k])); html.style.setProperty('--s', panels[k].matches('.hue,.in') ? 'rgb(0 0 0/.36)' : 'rgb(255 255 255/.17)');
     document.documentElement.style.setProperty('--t', 'ink' in panels[k].dataset ? '#0b0b0f' : '#f5f5f0');
     const marks = ['work', 'career', 'contact'].map(id => panels.findIndex(p => p.id === id)); let here = -1; marks.forEach((m, i) => { if (k >= m) here = i; });
     $$('.bar nav a').forEach((a, i) => i === here ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
@@ -50,7 +64,8 @@
   /* ---------- the row of screens slides with the page; dragging it moves the page ---------- */
   const strips = panels.map(p => $('.strip', p)); strips.forEach(s => s && [...s.children].forEach((li, i) => li.style.setProperty('--k', i % 7)));
   let x = 0, on = null, ticking = 0;
-  const travel = s => Math.max(0, s.scrollWidth - s.clientWidth);
+  // how far a row can slide: until its last screen stands as far from the edge as the first one did
+  const travel = s => { const l = [...s.children].filter(li => li.offsetParent).at(-1), a = s.getBoundingClientRect().left; return l ? Math.max(0, l.getBoundingClientRect().right - a + parseFloat(getComputedStyle(s).paddingRight) - s.clientWidth) : 0; };
   const goal = () => { const s = strips[PAGE.step]; return s ? travel(s) * Math.max(0, Math.min(1, (PAGE.local - .16) / .68)) : 0; };
   function roll() { if (!ticking) ticking = requestAnimationFrame(slide); }
   function slide() {
@@ -116,22 +131,6 @@
     'FastAPI': 'Assess Pro', 'REST APIs': 'CredR and Assess Pro', 'Python': 'Assess Pro, through FastAPI', 'Team lead': 'Happily Health, with four engineers', 'AI agents': 'Assess Pro, for writing question papers',
   };
   PAGE.said = name => $$('.p.on .said').forEach(s => { s.textContent = ''; const b = document.createElement('b'); b.textContent = name; s.append(b, USED[name] ? `: ${USED[name]}` : ' is part of my everyday toolkit'); });
-
-  /* ---------- the flap sound, made on the spot ---------- */
-  let audio, noise; const snd = $('#snd');
-  snd.addEventListener('click', () => {
-    PAGE.sound = !PAGE.sound; snd.setAttribute('aria-pressed', PAGE.sound); snd.textContent = PAGE.sound ? 'Sound on' : 'Sound off';
-    if (PAGE.sound && !audio) try {
-      audio = new AudioContext(); noise = audio.createBuffer(1, 2400, audio.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / 260);
-    } catch { audio = null; }
-    audio?.resume?.(); PAGE.click(0, .8);
-  });
-  PAGE.click = (pan = 0, level = 1) => {
-    if (!PAGE.sound || !audio) return;
-    const s = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain(), q = audio.createStereoPanner();
-    s.buffer = noise; s.playbackRate.value = .75 + Math.random() * .5; f.type = 'bandpass'; f.frequency.value = 1100 + Math.random() * 900; f.Q.value = 1.1; g.gain.value = .22 * level; q.pan.value = Math.max(-1, Math.min(1, pan));
-    s.connect(f).connect(g).connect(q).connect(audio.destination); s.start();
-  };
 
   const copy = $('#copy');
   copy.addEventListener('click', async () => {
