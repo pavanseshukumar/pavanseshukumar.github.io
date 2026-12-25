@@ -3,16 +3,35 @@
 Personal portfolio for **Pavan Seshu Kumar** — a full-stack engineer in
 Visakhapatnam, India.
 
-Built as a single scrolling experience: a pointer-lit wordmark, a manifesto
-that resolves word by word as you read it, skills set as a typographic ledger,
-a horizontally-scrolling project reel, and a year odometer for the career
-timeline.
+The front page is fifteen glossy blocks that spell the name. They sit in front
+of a light that follows the pointer, and flip into every section as you
+scroll. The previous Next.js site is still here: its home page is at
+`/classic/`, and its case studies keep their addresses under `/projects/`.
 
 **Live:** https://pavanseshukumar.github.io
 
 ---
 
-## Stack
+## Front page
+
+Plain HTML, CSS and JavaScript with three.js. No build step. Next copies
+`public/` into the export as it is, so `public/index.html` becomes the site's
+root. For that reason `src/app/` must not have a `page.tsx` of its own.
+
+| File | What it holds |
+| --- | --- |
+| `public/index.html` | All the words, the styles and the head tags |
+| `public/page.js` | Scrolling, galleries, the full-size viewer, "Put your name here" |
+| `public/blocks.js` | The 3D wall, lights and devices. `STATES` lists one entry per section, in page order |
+| `.story` sections in `public/index.html` | The problem, the decision and what changed for each main project. Each beat lights one row of its `beats` entry in `STATES` |
+| `public/letters.js` | Letter outlines for the blocks, cut from Mona Sans (`public/fonts/OFL.txt`) |
+| `public/img/` | Device textures, stills for browsers without WebGL, and gallery screens in `img/s/` |
+| `public/preview.jpg` | The picture shown when the link is shared |
+
+`next dev` does not serve it at `/`. Open `/index.html` there, or run
+`npm run build` and serve `out/`.
+
+## Stack (classic site)
 
 | Concern | Choice |
 | --- | --- |
@@ -48,7 +67,7 @@ npm run typecheck
 src/
   app/
     layout.tsx        metadata, fonts, JSON-LD Person schema, page chrome
-    page.tsx          section order
+    classic/page.tsx  the previous home page, section order
     globals.css       design tokens, fluid type scale, motion fallbacks
     og.png/route.tsx  Open Graph image, generated at build time
     robots.ts         /robots.txt
