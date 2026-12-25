@@ -26,6 +26,7 @@
   const lens = panels.map(p => +p.dataset.len || 1), starts = lens.map((_, i) => lens.slice(0, i).reduce((a, b) => a + b, 0)), total = starts[last] + lens[last] - .64;
   stage.style.height = `calc(100svh + ${total} * 68svh)`;
   const unit = () => stage.offsetHeight / (1 + total * .68) * .68; // the same whether or not the address bar is showing
+  { const k = panels.findIndex(p => p.id === 'about'); stage.style.setProperty('--hold', `${((starts[k] + .2) * 68).toFixed(1)}svh`); } // where a flick is caught: just after the photo has landed
   // k may carry a fraction: 4.5 is half a panel further on than where 4 lands
   PAGE.goTo = (k, how = 'smooth') => { const i = Math.min(last, Math.round(k)), land = panels[i].classList.contains('in') ? -.32 : 0; scrollTo({ top: Math.max(0, (starts[i] + land + (k - i) * lens[i]) * unit() + 1), behavior: calm ? 'auto' : how }); };
 
@@ -47,8 +48,9 @@
   for (const t of ['pointerup', 'pointercancel']) rail.addEventListener(t, () => { grip = null; rail.classList.remove('held'); });
   rail.addEventListener('pointerleave', () => bits.forEach(i => i.classList.remove('over')));
 
-  let onKit = () => {};
+  let onKit = () => {}, still = 0;
   function onScroll() {
+    clearTimeout(still); still = setTimeout(() => html.classList.toggle('free', scrollY > 10), 160); // once the page rests below the top, the stop at the photo is off
     const u = Math.max(0, scrollY / unit()) + .5; let k = last; while (k && u < starts[k]) k--;
     PAGE.local = Math.min(1, (u - starts[k]) / lens[k]); PAGE.moved = performance.now(); roll();
     PAGE.beat = Math.max(0, Math.min(2, Math.floor(PAGE.local * 3))); beats[k].forEach((p, i) => p.classList.toggle('now', i === PAGE.beat));

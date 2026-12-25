@@ -399,8 +399,8 @@
   window.wall3d = { frame, renderer, camera, blocks, STATES, hand, intro, get D() { return D; }, get born() { return born; }, set born(v) { born = v; } };
   frame(.016); document.documentElement.classList.remove('flat'); document.documentElement.classList.add('live');
   document.fonts.ready.then(() => wants = null); face.then(() => STATES.forEach(st => { for (const k in st) if (k.startsWith('sheet')) delete st[k]; }));
-  (async () => { // the picture for this section first, then the photo, then the rest in page order
-    const left = ['movie', 'pavan', 'play', 'mithi', 'habit', 'common', 'happily', 'fitness'], at = n => STATES.findIndex(x => x.show && SHOW[x.show].sheet === n || x.tex === n); left.forEach(got);
+  (async () => { // the photo first, since it is the next screen, then the rest in page order
+    const left = ['pavan', 'movie', 'play', 'mithi', 'habit', 'common', 'happily', 'fitness'], at = n => STATES.findIndex(x => x.show && SHOW[x.show].sheet === n || x.tex === n); left.forEach(got);
     while (left.length) { // whichever section you are at or heading to comes first
       const n = PAGE.step, near = left.slice().sort((a, b) => (at(a) < n ? 99 : at(a) - n) - (at(b) < n ? 99 : at(b) - n))[0], name = n ? near : left[0];
       if (intro.on && left.length < 8) { await wait(60); continue; } // only the first one while the opening plays, so nothing stutters
