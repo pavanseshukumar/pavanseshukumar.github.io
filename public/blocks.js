@@ -9,7 +9,9 @@
   const near = (a, b, rate, dt) => calm ? b : mix(a, b, 1 - Math.exp(-dt * rate));
 
   /* ================= what each step shows ================= */
-  const LIME = '#a6ff2e', WHITE = '#fff4e0';
+  // LIME is the light's own colour, one object shared by every section about me. A visitor can change it (PAGE.hue), and it glides there.
+  const asLight = c => c.multiplyScalar(clamp(Math.pow(.75 / (c.r * .2126 + c.g * .7152 + c.b * .0722), .4), 1, 1.5)); // blue, violet and red look darker than green at the same strength, so their lamps burn brighter
+  const LIME = asLight(new Color(PAGE.hue)), hueTo = LIME.clone(), WHITE = '#fff4e0';
   const full = rows => rows.map(r => r.slice(0, COLS).padEnd(COLS)), text = (a, b, c, o) => ({ kind: 'text', rows: full([a, b, c]), tint: LIME, ...o });
   const STATES = [
     text('PAVAN', 'SESHU', 'KUMAR', { at: 'name' }),
@@ -259,11 +261,12 @@
   /* ================= hands on: light, taps, turning a device ================= */
   const hand = { x: 0, y: 0, on: 0, until: 0, down: false, dx: 0 }, rings = [], ray = new T.Raycaster(), ptr = new Vector2();
   const wake = () => idleAt = performance.now() + 2500; let idleAt = 0;
-  addEventListener('pointermove', e => { hand.x = e.clientX; hand.y = e.clientY; hand.until = performance.now() + (e.pointerType === 'mouse' ? 1e9 : 2600); wake(); if (hand.down) { const s = SHOW[STATES[PAGE.step].show]; if (s) { const d = (e.clientX - hand.dx) * .009; s.a += d; s.av = d * 60; } hand.dx = e.clientX; hand.moved += Math.abs(e.movementX || 1); } else if (e.pointerType === 'mouse' && STATES[PAGE.step].words && !e.target.closest?.('a,button') && performance.now() - PAGE.moved > 350) { const b = hit(e.clientX, e.clientY); if (b) pick(b); } }, { passive: true });
+  addEventListener('pointermove', e => { if (e.target.closest?.('.hues')) return; hand.x = e.clientX; hand.y = e.clientY; hand.until = performance.now() + (e.pointerType === 'mouse' ? 1e9 : 2600); wake(); if (hand.down) { const s = SHOW[STATES[PAGE.step].show]; if (s) { const d = (e.clientX - hand.dx) * .009; s.a += d; s.av = d * 60; } hand.dx = e.clientX; hand.moved += Math.abs(e.movementX || 1); } else if (e.pointerType === 'mouse' && STATES[PAGE.step].words && !e.target.closest?.('a,button') && performance.now() - PAGE.moved > 350) { const b = hit(e.clientX, e.clientY); if (b) pick(b); } }, { passive: true });
   addEventListener('touchmove', e => { hand.x = e.touches[0].clientX; hand.y = e.touches[0].clientY; hand.until = performance.now() + 2600; }, { passive: true });
-  document.querySelector('.pin').addEventListener('pointerdown', e => { if (e.target.closest('a,button')) return; hand.down = true; hand.dx = hand.x = e.clientX; hand.y = e.clientY; hand.moved = 0; hand.t = e.timeStamp; hand.until = performance.now() + (e.pointerType === 'mouse' ? 1e9 : 2600); });
+  document.querySelector('.pin').addEventListener('pointerdown', e => { if (e.target.closest('a,button,.hues')) return; hand.down = true; hand.dx = hand.x = e.clientX; hand.y = e.clientY; hand.moved = 0; hand.t = e.timeStamp; hand.until = performance.now() + (e.pointerType === 'mouse' ? 1e9 : 2600); });
   addEventListener('pointerup', e => { if (hand.down && hand.moved < 8 && e.timeStamp - hand.t < 500) tap(e.clientX, e.clientY); hand.down = false; }); addEventListener('pointercancel', () => hand.down = false);
   function hit(x, y) { ptr.set(x / W * 2 - 1, 1 - y / H * 2); ray.setFromCamera(ptr, camera); const o = ray.intersectObjects(blocks.map(b => b.g), true)[0]; if (!o) return null; let g = o.object; while (g.parent !== wall) g = g.parent; return blocks.find(b => b.g === g); }
+  PAGE.relight = wave => { asLight(hueTo.set(PAGE.hue)); wake(); hand.x = W * .5; hand.y = H / 2 - blocks[7].y * U; hand.until = performance.now() + 2600; /* the light comes to the middle of the wall, so the colour can be seen */ if (wave && !intro.on) rings.push({ x: blocks[7].x, y: blocks[7].y, t: 0 }); };
   PAGE.ripple = i => { const b = blocks[i]; rings.push({ x: b.x, y: b.y, t: 0 }); wake(); };
   const pick = b => PAGE.said(STATES[PAGE.step].words[b.i]); let litFor = null; // page.js answers with the names to light
   function tap(x, y) {
@@ -291,6 +294,7 @@
     size(); time += dt; born += dt; L.time.value = time;
     if (intro.on && (stepNow() !== 0 || born > 3.1)) { intro.on = false; PAGE.lit(); } if (!intro.on && intro.k) intro.k = born > 3 ? 0 : near(intro.k, 0, 11, dt); // scrolling on ends it at once
     if (intro.on && !intro.sealed && born > 1.24) { intro.sealed = true; rings.push({ x: blocks[7].x, y: blocks[7].y, t: 0 }); } if (intro.on && born > FLIPS + .3) PAGE.lit();
+    LIME.lerp(hueTo, calm ? 1 : 1 - Math.exp(-dt * 7));
     if (PAGE.playing) STATES[GAME].rows = PAGE.playing.rows; const n = stepNow(), st = STATES[n], full = st.kind === 'plain';
     if (st.beats && st.beat !== PAGE.beat) { if (PAGE.beat > st.beat && !calm) { const b = blocks[PAGE.beat * COLS + 2]; rings.push({ x: b.x, y: b.y, t: 0 }); } st.beat = PAGE.beat; } // the next row lights up with a ripple
     // the wall eases to its place
@@ -329,13 +333,13 @@
       const p = b.from, fly = intro.k ? Math.pow(1 - clamp((born - p.at) / .92, 0, 1), 2.6) * intro.k : 0; // how far it still is from its place
       const no = st.game && b.r === 0 ? (performance.now() - PAGE.playing.no) / 1000 : 9, shake = no < .6 ? Math.sin(no * 44) * Math.exp(-no * 6) * .13 * cu : 0; // a wrong word shakes its head
       b.g.position.set(b.x + shake + p.x * cw * 1.7 * fly, b.y + p.y * chh * 1.5 * fly, b.z + p.z * D * fly); b.g.scale.set(sx, sx, sx); b.g.rotation.set(b.rx + (b.axis ? turn * Math.PI * -b.dir : 0) + p.rx * fly, b.ry + (b.axis ? 0 : turn * Math.PI * b.dir) + p.ry * fly, p.rz * fly);
-      for (const f of [b.front, b.back]) { if (f.state < 0) continue; const s = STATES[f.state], tall = (b.h - gap * b.w) / (f.A * sx); f.body.scale.y = f.glow.scale.y = f.print.scale.y = tall; const pw = s.game ? PAGE.playing?.glow[b.i] ?? 1 : (s.beats ? b.r <= s.beat : s.hot === undefined || s.hot === b.r) ? s.gain || 1 : .1; f.pow = near(f.pow, pw, 6, dt); f.body.material.uni.uPow.value = f.glow.material.uniforms.uPow.value = f.print.material.uniforms.uPow.value = f.pow; }
+      for (const f of [b.front, b.back]) { if (f.state < 0) continue; const s = STATES[f.state], tall = (b.h - gap * b.w) / (f.A * sx); f.body.scale.y = f.glow.scale.y = f.print.scale.y = tall; const pw = s.game ? PAGE.playing?.glow[b.i] ?? 1 : (s.beats ? b.r <= s.beat : s.hot === undefined || s.hot === b.r) ? s.gain || 1 : .1; f.pow = near(f.pow, pw, 6, dt); f.body.material.uni.uPow.value = f.glow.material.uniforms.uPow.value = f.print.material.uniforms.uPow.value = f.pow; if (s.tint === LIME) for (const u of [f.body.material.uni, f.glow.material.uniforms, f.print.material.uniforms]) u.uTint.value.copy(LIME); }
       b.pick = near(b.pick, b.want || 0, 9, dt); b.front.print.material.uniforms.uPick.value = b.pick;
     }
     burst = near(burst, turning[0], 8, dt); behind.position.set(cx, cy, -.75); { // inside a lone wall the light dies away just before the edge; behind the wide wall it runs on past it
       const e = clamp(room.wide * 1.6 - .3, 0, 1), hw = R[2] / U / 2, hh = R[3] / U / 2, sm = Math.min(cw, chh); behind.scale.set(mix(hw * 2, W / U * 2.2, e > 0 ? 1 : 0), mix(hh * 2, H / U * 2.2, e > 0 ? 1 : 0), 1);
       const open = intro.on ? ease(clamp((born - .25) / .85, 0, 1)) : 1; // the lamp is a point first, and spreads as the wall closes
-      F.uCen.value.set(cx, cy); F.uHalf.value.set(mix(hw - sm * .75, hw - tw * .1, e), mix(hh - sm * .75, hh - th * .1, e)); F.uFall.value.set(mix(sm * .72, tw * (small ? .9 : 1.25), e), mix(sm * .72, small ? Math.min(th * 1.7, room.gap) : th * 1.7, e)); F.uTop.value = mix(1, 1.9, open); if (open < 1) { F.uHalf.value.multiplyScalar(open); F.uFall.value.set(mix(sm * 1.9, F.uFall.value.x, open), mix(sm * 1.9, F.uFall.value.y, open)); } } behind.material.uniforms.uTint.value.lerp(tmp.set(st.tint || st.color), first ? 1 : 1 - Math.exp(-dt * 5)); behind.material.uniforms.uPow.value = mix(((st.kind === 'text' ? .5 : .62) + burst * .5) * mix(1, .55, room.img), 0, room.full) * (1 - joined.photo * .92) + (intro.on ? .72 * (1 - ease(clamp((born - .5) / .7, 0, 1))) : 0);
+      F.uCen.value.set(cx, cy); F.uHalf.value.set(mix(hw - sm * .75, hw - tw * .1, e), mix(hh - sm * .75, hh - th * .1, e)); F.uFall.value.set(mix(sm * .72, tw * (small ? .9 : 1.25), e), mix(sm * .72, small ? Math.min(th * 1.7, room.gap) : th * 1.7, e)); F.uTop.value = mix(1, 1.9, open); if (open < 1) { F.uHalf.value.multiplyScalar(open); F.uFall.value.set(mix(sm * 1.9, F.uFall.value.x, open), mix(sm * 1.9, F.uFall.value.y, open)); } } behind.material.uniforms.uTint.value.lerp(tmp.set(st.tint || st.color), first ? 1 : 1 - Math.exp(-dt * (st.tint === LIME ? 9 : 5))); behind.material.uniforms.uPow.value = mix(((st.kind === 'text' ? .5 : .62) + burst * .5) * mix(1, .55, room.img), 0, room.full) * (1 - joined.photo * .92) + (intro.on ? .72 * (1 - ease(clamp((born - .5) / .7, 0, 1))) : 0);
     dust.material.uniforms.uTint.value.copy(behind.material.uniforms.uTint.value); dust.material.uniforms.uShow.value = 1 - room.full; dust.visible = room.full < .6;
 
     // landed: the blocks close up into one picture, or one wall

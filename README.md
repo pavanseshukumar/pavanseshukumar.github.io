@@ -16,7 +16,7 @@ Everything that goes online is in `public/`.
 | File | What it holds |
 | --- | --- |
 | `index.html` | The front page: all the words, the styles and the head tags |
-| `page.js` | Scrolling, the scrollbar made of blocks (`#rail`), galleries, the full-size viewer, "Put your name here", and the word game (`CLUES` holds its words) |
+| `page.js` | Scrolling, the scrollbar made of blocks (`#rail`), galleries, the full-size viewer, "Put your name here", the word game (`CLUES` holds its words), and the colour of the light (`GREEN` is the default; a picked colour is kept in `localStorage`) |
 | `blocks.js` | The 3D wall, lights and devices. `STATES` lists one entry per section, in page order |
 | `letters.js` | Letter outlines for the blocks, cut from Mona Sans (`fonts/OFL.txt`) |
 | `short/index.html` | The short version. A fact that changes on the front page changes here too |

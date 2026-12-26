@@ -27,7 +27,7 @@
 <script>document.documentElement.classList.add('js','boot')</script>
 <style>
 /* One idea: PAVAN SESHU KUMAR is five letters, three times. Fifteen blocks tell the whole page.
-   Black room, one lime light. Each project floods the blocks with its own colour. */
+   Black room, one light: green, or any colour a visitor picks (--lime holds it). Each project floods the blocks with its own colour. */
 @font-face{font-family:"Block Sans";src:url(fonts/mona-sans-blocks.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{color-scheme:dark;--lime:#b7ff3c;--t:#f5f5f0;--pad:clamp(18px,4.4vw,64px);--ease:cubic-bezier(.16,1,.3,1)}
 *{box-sizing:border-box;min-width:0}
@@ -64,7 +64,7 @@ html:not(.js) #dawn,.mid #dawn{display:none}.live #dawn,.flat #dawn{opacity:0;vi
 .bar nav{display:flex;gap:clamp(16px,2.4vw,34px)}@media(max-width:639px){.bar nav{gap:min(6vw,26px)}}
 .bar nav a::after{content:"";position:absolute;translate:0 15px;width:0;height:2px;background:currentColor;transition:width .4s var(--ease)}
 .bar nav a:hover::after,.bar nav a[aria-current]::after{width:18px}
-html{scrollbar-color:#7fbf1f #0b0b0d}#look .view{scrollbar-width:thin;scrollbar-color:#7fbf1f transparent}
+html{scrollbar-color:color-mix(in srgb,var(--lime) 65%,#0b0b0d) #0b0b0d}#look .view{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--lime) 65%,#0b0b0d) transparent}
 .rail{display:none}
 /* On a phone it is a thin row along the bottom that only shows where you are. */
 .js .rail{position:fixed;z-index:5;left:var(--pad);right:var(--pad);bottom:calc(9px + env(safe-area-inset-bottom,0px));display:block;pointer-events:none}
@@ -111,8 +111,8 @@ html{scrollbar-color:#7fbf1f #0b0b0d}#look .view{scrollbar-width:thin;scrollbar-
 .p small{font-size:14px;opacity:.75}
 .go{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;margin-top:4px}
 /* Without 3D the name is fifteen lit tiles. With it, the wall draws the name and these letters are only read aloud. */
-h1{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(5px,.7vw,10px);margin-bottom:4vh;font:700 13vw/1 "Block Sans","Instrument Sans",Arial,sans-serif;color:var(--lime);background:radial-gradient(closest-side,rgb(166 255 46/.8),rgb(110 180 10/.35) 60%,transparent)}
-h1 span{display:grid;place-items:center;min-height:1.5em;border-radius:clamp(8px,1vw,14px);background:linear-gradient(160deg,#1c1c1f,#0b0b0d 55%);box-shadow:inset 0 1px 0 rgb(255 255 255/.12);text-shadow:0 0 .45em rgb(166 255 46/.55)}
+h1{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(5px,.7vw,10px);margin-bottom:4vh;font:700 13vw/1 "Block Sans","Instrument Sans",Arial,sans-serif;color:var(--lime);background:radial-gradient(closest-side,color-mix(in srgb,var(--lime) 75%,transparent),color-mix(in srgb,var(--lime) 25%,transparent) 60%,transparent)}
+h1 span{display:grid;place-items:center;min-height:1.5em;border-radius:clamp(8px,1vw,14px);background:linear-gradient(160deg,#1c1c1f,#0b0b0d 55%);box-shadow:inset 0 1px 0 rgb(255 255 255/.12);text-shadow:0 0 .45em color-mix(in srgb,var(--lime) 55%,transparent)}
 .still{width:auto;height:auto;max-width:min(100%,520px);max-height:42svh;border-radius:14px}
 .js:not(.flat) .still{display:none}
 .tools{display:flex;flex-wrap:wrap;gap:4px 18px;max-width:46ch}
@@ -197,6 +197,20 @@ html:not(.live) .p.in.on{background:rgb(var(--c))}
 #look .long img{width:min(100%,1200px)}
 .js .p.open .t{background:none!important}
 .foot{display:flex;flex-wrap:wrap;gap:0 22px}
+/* The light's colour: small lit blocks, and one that opens the full picker */
+.hues{display:flex;align-items:center;margin:0 -9px;max-width:330px}
+.hues span{display:none;white-space:nowrap;margin:0 10px 0 9px}
+.hues button,.hues label{position:relative;flex:1 1 44px;max-width:44px;height:44px;padding:0;background:none;cursor:pointer}
+.hues button::before,.hues label::before{content:"";position:absolute;inset:0;margin:auto;width:26px;height:26px;border-radius:8px;background:var(--h);box-shadow:inset 0 1px 0 rgb(255 255 255/.45),0 0 12px -3px var(--h);transition:scale .4s var(--ease),box-shadow .3s}
+.hues label::before{--h:#fff;background:conic-gradient(from 210deg,#ff5d5d,#ffc53d,#b7ff3c,#45e3d6,#5c9dff,#c07bff,#ff5d5d)}
+.hues .on::before{scale:.86;box-shadow:0 0 0 3px #050505,0 0 0 5px var(--h),0 0 18px 3px var(--h)}
+.hues label.on::before{box-shadow:0 0 0 3px #050505,0 0 0 5px var(--lime),0 0 18px 3px var(--lime)}
+.hues button:active::before,.hues label:active::before{scale:.78}
+@media(hover:hover){.hues button:not(.on):hover::before,.hues label:not(.on):hover::before{scale:1.14}}
+.hues input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+.hues label:focus-within{outline:2px solid var(--lime);outline-offset:-3px;border-radius:12px}
+html:not(.js) .hues{display:none}
+@media(min-width:900px){.hues{max-width:none}.hues span{display:block}}
 #mail{font-size:min(1em,4.5vw)}
 @media(max-width:639px){h2{font-size:min(34px,8.9vw)}.in h2{font-size:min(28px,7.6vw)}}
 @media(max-width:639px),(max-width:899px) and (orientation:portrait){.js h1{font-size:calc(var(--nw,100vw)*.17)}.strip .slim{display:grid}.strip .wide{display:none}.js .p.hue .t{padding-block:54px 24px}.js #contact .t{padding-bottom:24px}.js .p.in{padding-bottom:48px}.in{--h:clamp(220px,calc(100svh - 292px - var(--less,0px)),720px)}.js .beats p{grid-area:1/1;opacity:0;transition:opacity .25s}.js .beats .now{opacity:1;transition:opacity .5s .2s}.js .p.lit .t{padding-top:44px;margin:0 calc(var(--pad)*-1) -40px;padding-inline:var(--pad);padding-bottom:64px;background:linear-gradient(#05050500,#050505 40px)}}
@@ -225,7 +239,8 @@ html:not(.live) .p.in.on{background:rgb(var(--c))}
 <section class="p wide on" id="top" aria-label="Introduction">
   <h1 aria-label="Pavan Seshu Kumar"><span>P</span><span>A</span><span>V</span><span>A</span><span>N</span><span>S</span><span>E</span><span>S</span><span>H</span><span>U</span><span>K</span><span>U</span><span>M</span><span>A</span><span>R</span></h1>
   <div class="t"><p>Full stack developer in Visakhapatnam, India, with 8 years on web and mobile products.</p>
-  <p class="go"><a class="btn" href="#work">See my work</a><a class="lnk" href="/short/">Short version</a><button type="button" class="lnk" id="write">Put your name here</button></p></div>
+  <p class="go"><a class="btn" href="#work">See my work</a><a class="lnk" href="/short/">Short version</a><button type="button" class="lnk" id="write">Put your name here</button></p>
+  <div class="hues" role="group" aria-label="Change the colour of the light"><span aria-hidden="true">Change the light</span><button type="button" style="--h:#b7ff3c" data-hue="#b7ff3c" aria-label="Green" title="Green"></button><button type="button" style="--h:#5cc8ff" data-hue="#5cc8ff" aria-label="Blue" title="Blue"></button><button type="button" style="--h:#b79aff" data-hue="#b79aff" aria-label="Violet" title="Violet"></button><button type="button" style="--h:#ff7ab8" data-hue="#ff7ab8" aria-label="Pink" title="Pink"></button><button type="button" style="--h:#ffc53d" data-hue="#ffc53d" aria-label="Gold" title="Gold"></button><button type="button" style="--h:#fff1dc" data-hue="#fff1dc" aria-label="White" title="White"></button><label title="Any colour"><input type="color" id="hue" value="#b7ff3c" aria-label="Any other colour"></label></div></div>
 </section>
 
 <section class="p lit" id="about" data-len="2.4" aria-label="About">
@@ -248,7 +263,7 @@ html:not(.live) .p.in.on{background:rgb(var(--c))}
   </ul>
   <p class="said">Scroll to see what each project is built with, or tap a block.</p></div>
 </section>
-<section class="p lit story" id="results" data-len="1.8" style="--k:#b7ff3c" aria-label="Results">
+<section class="p lit story" id="results" data-len="1.8" style="--k:var(--lime)" aria-label="Results">
   <div class="t"><h2>What it adds up to</h2>
   <div class="beats">
     <p class="now"><b>8 years</b>Web and phone products since 2018. I’m now a Senior Software Engineer at Carelon Global Solutions.</p>
