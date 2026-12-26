@@ -3,7 +3,7 @@
 {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, stage = $('#stage'), panels = $$('.p'), last = panels.length - 1;
-  const PAGE = window.PAGE = { writing: null, playing: null, moved: -1e9, lights: null, step: 0, local: .5, calm, panels, beat: 0 };
+  const PAGE = window.PAGE = { writing: null, playing: null, hue: '#a6ff2e', moved: -1e9, lights: null, step: 0, local: .5, calm, panels, beat: 0 };
   /* ---------- the start ---------- */
   const html = document.documentElement; setTimeout(() => html.classList.remove('boot'), 80);
   // a refresh plays the opening again from the top; a link to a section, or the back button, goes straight there
@@ -36,7 +36,7 @@
 
   /* ---------- the scrollbar: one small block for each section, lit in that section's colour ---------- */
   const rail = $('#rail'), slot = $('.slot', rail), tag = $('p', rail), sum = starts[last] + lens[last];
-  const shade = p => p.style.getPropertyValue('--k').trim() || ('ink' in p.dataset ? '#fffdf6' : p.matches('.hue,.in') ? '#fff' : '#b7ff3c'), bits = lens.map(n => { const i = document.createElement('i'); i.style.setProperty('--n', n); slot.append(i); return i; });
+  const shade = p => p.style.getPropertyValue('--k').trim() || ('ink' in p.dataset ? '#fffdf6' : p.matches('.hue,.in') ? '#fff' : 'var(--lime)'), bits = lens.map(n => { const i = document.createElement('i'); i.style.setProperty('--n', n); slot.append(i); return i; });
   function railTo(e, press) { // press a block to go to its section; hold and move to scroll through the page
     const y = Math.max(0, Math.min(.9999, (e.clientY - slot.getBoundingClientRect().top - 3) / (slot.offsetHeight - 6))), b = bits.findIndex(i => e.clientY < i.getBoundingClientRect().bottom + 1.5), k = b < 0 ? last : b;
     tag.textContent = panels[k].getAttribute('aria-label'); tag.style.top = e.clientY - rail.getBoundingClientRect().top + 'px'; bits.forEach((i, j) => i.classList.toggle('over', j === k));
@@ -209,6 +209,22 @@
       if (e.key === 'Escape') return PAGE.stopGame(); if (e.key === 'Backspace') { e.preventDefault(); if (spots.length) PAGE.tapBlock(0, spots.length - 1); return; }
       if (/^[a-z]$/i.test(e.key)) { const i = mix.findIndex((c, k) => c === e.key.toUpperCase() && !spots.includes(k)); if (i >= 0) PAGE.tapBlock(1, i); }
     });
+  }
+
+  /* ---------- the light: green, or the colour a visitor picks. It stays picked, on the short version too ---------- */
+  {
+    const taps = $$('.hues button'), any = $('#hue'), icon = $('link[rel="icon"]'), GREEN = '#b7ff3c';
+    const parts = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), hex = a => '#' + a.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
+    const bright = a => a.map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
+    const lift = h => { let a = parts(h); for (let i = 0; i < 40 && bright(a) < .24; i++) a = a.map(v => v + (255 - v) * .06 + 1); return hex(a); }; // a dark colour is raised until letters lit with it can be read on black
+    const inWall = h => { const a = parts(h), top = Math.max(...a); return hex(a.map(v => v - (top - v) * .12)); }; // the lamps bloom towards white, so the wall gets a slightly deeper tone
+    function set(h, how) {
+      const c = lift(h), own = taps.find(t => t.dataset.hue === c); html.style.setProperty('--lime', c); PAGE.hue = c === GREEN ? '#a6ff2e' : inWall(c); PAGE.relight?.(how === 'tap');
+      taps.forEach(t => { t.classList.toggle('on', t === own); t.setAttribute('aria-pressed', t === own); }); any.parentNode.classList.toggle('on', !own); any.value = c; if (icon) icon.href = icon.href.replace(/%23[0-9a-f]{6}(?='%3E%3Cpath)/i, '%23' + c.slice(1));
+      if (how) try { c === GREEN ? localStorage.removeItem('light') : localStorage.setItem('light', c); } catch {}
+    }
+    let saved = ''; try { saved = localStorage.getItem('light') || ''; } catch {} set(/^#[0-9a-f]{6}$/i.test(saved) ? saved : GREEN);
+    taps.forEach(t => t.addEventListener('click', () => set(t.dataset.hue, 'tap'))); any.addEventListener('input', () => set(any.value, 'drag')); any.addEventListener('change', () => set(any.value, 'tap'));
   }
 
   const copy = $('#copy');
