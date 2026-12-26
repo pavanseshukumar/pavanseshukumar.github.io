@@ -50,7 +50,7 @@
 
   let onKit = () => {}, still = 0;
   function onScroll() {
-    clearTimeout(still); still = setTimeout(() => html.classList.toggle('free', scrollY > 10), 160); // once the page rests below the top, the stop at the photo is off
+    clearTimeout(still); still = setTimeout(() => html.classList.toggle('catch', scrollY <= 10), 160); // the stop at the photo is set only once the page rests at the top
     const u = Math.max(0, scrollY / unit()) + .5; let k = last; while (k && u < starts[k]) k--;
     PAGE.local = Math.min(1, (u - starts[k]) / lens[k]); PAGE.moved = performance.now(); roll();
     PAGE.beat = Math.max(0, Math.min(2, Math.floor(PAGE.local * 3))); beats[k].forEach((p, i) => p.classList.toggle('now', i === PAGE.beat));
