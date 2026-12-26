@@ -213,18 +213,28 @@
 
   /* ---------- the light: green, or the colour a visitor picks. It stays picked, on the short version too ---------- */
   {
-    const taps = $$('.hues button'), any = $('#hue'), icon = $('link[rel="icon"]'), GREEN = '#b7ff3c';
+    const door = $('#lamp'), box = door.parentNode, taps = $$('.hues button'), slide = $('#hue'), icon = $('link[rel="icon"]'), GREEN = '#b7ff3c'; let hue = 0;
     const parts = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), hex = a => '#' + a.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
     const bright = a => a.map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
     const lift = h => { let a = parts(h); for (let i = 0; i < 40 && bright(a) < .24; i++) a = a.map(v => v + (255 - v) * .06 + 1); return hex(a); }; // a dark colour is raised until letters lit with it can be read on black
     const inWall = h => { const a = parts(h), top = Math.max(...a); return hex(a.map(v => v - (top - v) * .12)); }; // the lamps bloom towards white, so the wall gets a slightly deeper tone
-    function set(h, how) {
-      const c = lift(h), own = taps.find(t => t.dataset.hue === c); html.style.setProperty('--lime', c); PAGE.hue = c === GREEN ? '#a6ff2e' : inWall(c); PAGE.relight?.(how === 'tap');
-      taps.forEach(t => { t.classList.toggle('on', t === own); t.setAttribute('aria-pressed', t === own); }); any.parentNode.classList.toggle('on', !own); any.value = c; if (icon) icon.href = icon.href.replace(/%23[0-9a-f]{6}(?='%3E%3Cpath)/i, '%23' + c.slice(1));
-      if (how) try { c === GREEN ? localStorage.removeItem('light') : localStorage.setItem('light', c); } catch {}
+    const pure = d => hex([0, 8, 4].map(n => { const k = (n + d / 30) % 12; return 255 * (.64 - .36 * Math.max(-1, Math.min(k - 3, 9 - k, 1))); })); // hsl(d 100% 64%)
+    const angle = h => { const [r, g, b] = parts(h), M = Math.max(r, g, b), c = M - Math.min(r, g, b); return !c ? 0 : ((M === r ? (g - b) / c + 6 : M === g ? (b - r) / c + 2 : (r - g) / c + 4) * 60) % 360; };
+    function set(h, how) { // how: 'tap' for a choice, 'drag' while the slider moves, nothing when the page starts
+      const c = lift(h), own = taps.find(t => t.dataset.hue === c); if (how !== 'drag') hue = angle(c); html.style.setProperty('--lime', c); PAGE.hue = c === GREEN ? '#a6ff2e' : inWall(c); PAGE.relight?.(how === 'tap');
+      taps.forEach(t => { t.classList.toggle('on', t === own); t.setAttribute('aria-pressed', t === own); }); slide.classList.toggle('on', !own); slide.style.setProperty('--at', (hue / 359).toFixed(4)); slide.setAttribute('aria-valuenow', Math.round(hue)); slide.setAttribute('aria-valuetext', c);
+      if (icon) icon.href = icon.href.replace(/%23[0-9a-f]{6}(?='%3E%3Cpath)/i, '%23' + c.slice(1)); if (how === 'tap') try { c === GREEN ? localStorage.removeItem('light') : localStorage.setItem('light', c); } catch {}
     }
+    const turn = (d, how) => { hue = Math.max(0, Math.min(359, d)); set(pure(hue), 'drag'); if (how === 'tap') { try { localStorage.setItem('light', lift(pure(hue))); } catch {} PAGE.relight?.(true); } };
+    const open = on => { if (on === box.classList.contains('open')) return; box.classList.toggle('open', on); door.setAttribute('aria-expanded', on); };
     let saved = ''; try { saved = localStorage.getItem('light') || ''; } catch {} set(/^#[0-9a-f]{6}$/i.test(saved) ? saved : GREEN);
-    taps.forEach(t => t.addEventListener('click', () => set(t.dataset.hue, 'tap'))); any.addEventListener('input', () => set(any.value, 'drag')); any.addEventListener('change', () => set(any.value, 'tap'));
+    door.addEventListener('click', () => open(!box.classList.contains('open'))); taps.forEach(t => t.addEventListener('click', () => set(t.dataset.hue, 'tap')));
+    addEventListener('pointerdown', e => { if (!box.contains(e.target)) open(false); }, true); box.addEventListener('keydown', e => { if (e.key === 'Escape') { open(false); door.focus(); } }); box.addEventListener('focusout', e => { if (e.relatedTarget && !box.contains(e.relatedTarget)) open(false); });
+    const at = e => { const r = slide.getBoundingClientRect(); return (e.clientY - r.top - 7) / (r.height - 14) * 359; }; let held = false;
+    slide.addEventListener('pointerdown', e => { held = true; slide.classList.add('held'); try { slide.setPointerCapture(e.pointerId); } catch {} turn(at(e)); });
+    slide.addEventListener('pointermove', e => { if (held) turn(at(e)); });
+    const drop = () => { if (!held) return; held = false; slide.classList.remove('held'); turn(hue, 'tap'); }; slide.addEventListener('pointerup', drop); slide.addEventListener('pointercancel', drop);
+    slide.addEventListener('keydown', e => { const d = { ArrowDown: 6, ArrowRight: 6, ArrowUp: -6, ArrowLeft: -6, PageDown: 30, PageUp: -30, Home: -360, End: 360 }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); turn(hue + d, 'tap'); } });
   }
 
   const copy = $('#copy');

@@ -100,6 +100,8 @@ html{scrollbar-color:color-mix(in srgb,var(--lime) 65%,#0b0b0d) #0b0b0d}#look .v
 <header class="bar atop">
   <a href="#top" rel="home">Pavan</a>
   <nav aria-label="Main"><a href="#work">Work</a><a href="#career">Career</a><a href="#contact">Contact</a></nav>
+  <div class="lamp"><button type="button" id="lamp" aria-label="Change the colour of the light" title="Change the colour" aria-expanded="false" aria-controls="hues"></button>
+    <div class="hues" id="hues" role="group" aria-label="Colour of the light"><button type="button" style="--h:#b7ff3c;--i:0" data-hue="#b7ff3c" aria-label="Green" title="Green"></button><button type="button" style="--h:#5cc8ff;--i:1" data-hue="#5cc8ff" aria-label="Blue" title="Blue"></button><button type="button" style="--h:#b79aff;--i:2" data-hue="#b79aff" aria-label="Violet" title="Violet"></button><button type="button" style="--h:#ff7ab8;--i:3" data-hue="#ff7ab8" aria-label="Pink" title="Pink"></button><button type="button" style="--h:#ffc53d;--i:4" data-hue="#ffc53d" aria-label="Gold" title="Gold"></button><button type="button" style="--h:#fff1dc;--i:5" data-hue="#fff1dc" aria-label="White" title="White"></button><div class="slide" id="hue" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Any colour" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0" style="--i:6"><i></i></div></div></div>
 </header>
 <div class="rail" id="rail" aria-hidden="true"><div class="slot"></div><p></p></div>
 <a href="#top" class="rise" aria-label="Back to top" title="Back to top"><svg width="15" height="15" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 12.6V1.8M2 6.6l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -197,20 +199,27 @@ html:not(.live) .p.in.on{background:rgb(var(--c))}
 #look .long img{width:min(100%,1200px)}
 .js .p.open .t{background:none!important}
 .foot{display:flex;flex-wrap:wrap;gap:0 22px}
-/* The light's colour: small lit blocks, and one that opens the full picker */
-.hues{display:flex;align-items:center;margin:0 -9px;max-width:330px}
-.hues span{display:none;white-space:nowrap;margin:0 10px 0 9px}
-.hues button,.hues label{position:relative;flex:1 1 44px;max-width:44px;height:44px;padding:0;background:none;cursor:pointer}
-.hues button::before,.hues label::before{content:"";position:absolute;inset:0;margin:auto;width:26px;height:26px;border-radius:8px;background:var(--h);box-shadow:inset 0 1px 0 rgb(255 255 255/.45),0 0 12px -3px var(--h);transition:scale .4s var(--ease),box-shadow .3s}
-.hues label::before{--h:#fff;background:conic-gradient(from 210deg,#ff5d5d,#ffc53d,#b7ff3c,#45e3d6,#5c9dff,#c07bff,#ff5d5d)}
-.hues .on::before{scale:.86;box-shadow:0 0 0 3px #050505,0 0 0 5px var(--h),0 0 18px 3px var(--h)}
-.hues label.on::before{box-shadow:0 0 0 3px #050505,0 0 0 5px var(--lime),0 0 18px 3px var(--lime)}
-.hues button:active::before,.hues label:active::before{scale:.78}
-@media(hover:hover){.hues button:not(.on):hover::before,.hues label:not(.on):hover::before{scale:1.14}}
-.hues input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
-.hues label:focus-within{outline:2px solid var(--lime);outline-offset:-3px;border-radius:12px}
-html:not(.js) .hues{display:none}
-@media(min-width:900px){.hues{max-width:none}.hues span{display:block}}
+/* The light's colour. A lit block after Contact opens a bar below it: six colours, and a strip to slide through all the others. */
+.bar nav{margin-left:auto}
+.lamp{position:relative;margin-right:-10px;pointer-events:auto}html:not(.js) .lamp{display:none}
+.lamp button{position:relative;display:block;width:44px;min-height:0;padding:0;background:none;cursor:pointer}
+.lamp button::before{content:"";position:absolute;inset:0;margin:auto;width:24px;height:24px;border-radius:8px;background:var(--h);box-shadow:inset 0 1px 0 rgb(255 255 255/.45),0 0 12px -3px var(--h);transition:scale .4s var(--ease),box-shadow .3s,background .3s}
+.lamp button:active::before{scale:.8}@media(hover:hover){.lamp button:hover::before{scale:1.12}}
+#lamp{--h:var(--lime);height:48px}
+#lamp::before{border:4px solid #131316;background-clip:padding-box;border-radius:9px;width:26px;height:26px;box-shadow:0 0 0 1px rgb(255 255 255/.16),0 0 14px -2px var(--h)}
+#lamp[aria-expanded=true]::before{box-shadow:0 0 0 1px rgb(255 255 255/.4),0 0 20px 1px var(--h)}
+.hues{--s:min(42px,calc((100svh - 212px)/6));position:absolute;z-index:1;top:52px;right:-4px;width:52px;padding:6px 4px 10px;border-radius:18px;background:linear-gradient(170deg,#1d1d20f5,#0a0a0cf5 60%);box-shadow:inset 0 1px 0 rgb(255 255 255/.14),0 0 0 1px rgb(255 255 255/.09),0 18px 50px -10px rgb(0 0 0/.8);clip-path:inset(0 0 100% 0 round 18px);visibility:hidden;transition:clip-path .32s var(--ease),visibility 0s .32s}
+.open>.hues{clip-path:inset(-40px round 18px);visibility:visible;transition:clip-path .55s var(--ease),visibility 0s}
+.hues button{height:var(--s)}
+.hues>*{opacity:0;translate:0 -14px;transition:opacity .2s,translate .3s var(--ease)}
+.open>.hues>*{opacity:1;translate:0;transition:opacity .3s calc(var(--i)*.035s),translate .6s calc(var(--i)*.035s) var(--ease)}
+.hues .on::before{scale:.84;box-shadow:0 0 0 3px #101012,0 0 0 5px var(--h),0 0 18px 2px var(--h)}
+/* hsl steps as page.js makes them, from top to bottom */
+.slide{position:relative;height:min(150px,26svh);width:24px;margin:8px auto 0;border-radius:9px;cursor:pointer;touch-action:none;background:linear-gradient(hsl(0 100% 64%),hsl(30 100% 64%),hsl(60 100% 64%),hsl(90 100% 64%),hsl(120 100% 64%),hsl(150 100% 64%),hsl(180 100% 64%),hsl(210 100% 64%),hsl(240 100% 72%),hsl(270 100% 66%),hsl(300 100% 64%),hsl(330 100% 64%),hsl(359 100% 64%));box-shadow:inset 0 1px 0 rgb(255 255 255/.35)}
+.slide::after{content:"";position:absolute;inset:-6px -14px} /* room for a thumb */
+.slide i{position:absolute;z-index:1;left:-5px;right:-5px;top:calc(var(--at,0)*(100% - 14px));height:14px;border-radius:6px;background:var(--lime);border:3px solid #fff;box-shadow:0 2px 10px rgb(0 0 0/.6);transition:top .35s var(--ease),scale .3s var(--ease)}
+.slide.held i{transition:scale .3s var(--ease);scale:1.15}.slide:not(.on) i{scale:.8;border-color:rgb(255 255 255/.75)}
+@media(max-width:374px){.bar{gap:4px}.bar nav{gap:14px}}
 #mail{font-size:min(1em,4.5vw)}
 @media(max-width:639px){h2{font-size:min(34px,8.9vw)}.in h2{font-size:min(28px,7.6vw)}}
 @media(max-width:639px),(max-width:899px) and (orientation:portrait){.js h1{font-size:calc(var(--nw,100vw)*.17)}.strip .slim{display:grid}.strip .wide{display:none}.js .p.hue .t{padding-block:54px 24px}.js #contact .t{padding-bottom:24px}.js .p.in{padding-bottom:48px}.in{--h:clamp(220px,calc(100svh - 292px - var(--less,0px)),720px)}.js .beats p{grid-area:1/1;opacity:0;transition:opacity .25s}.js .beats .now{opacity:1;transition:opacity .5s .2s}.js .p.lit .t{padding-top:44px;margin:0 calc(var(--pad)*-1) -40px;padding-inline:var(--pad);padding-bottom:64px;background:linear-gradient(#05050500,#050505 40px)}}
@@ -239,8 +248,7 @@ html:not(.js) .hues{display:none}
 <section class="p wide on" id="top" aria-label="Introduction">
   <h1 aria-label="Pavan Seshu Kumar"><span>P</span><span>A</span><span>V</span><span>A</span><span>N</span><span>S</span><span>E</span><span>S</span><span>H</span><span>U</span><span>K</span><span>U</span><span>M</span><span>A</span><span>R</span></h1>
   <div class="t"><p>Full stack developer in Visakhapatnam, India, with 8 years on web and mobile products.</p>
-  <p class="go"><a class="btn" href="#work">See my work</a><a class="lnk" href="/short/">Short version</a><button type="button" class="lnk" id="write">Put your name here</button></p>
-  <div class="hues" role="group" aria-label="Change the colour of the light"><span aria-hidden="true">Change the light</span><button type="button" style="--h:#b7ff3c" data-hue="#b7ff3c" aria-label="Green" title="Green"></button><button type="button" style="--h:#5cc8ff" data-hue="#5cc8ff" aria-label="Blue" title="Blue"></button><button type="button" style="--h:#b79aff" data-hue="#b79aff" aria-label="Violet" title="Violet"></button><button type="button" style="--h:#ff7ab8" data-hue="#ff7ab8" aria-label="Pink" title="Pink"></button><button type="button" style="--h:#ffc53d" data-hue="#ffc53d" aria-label="Gold" title="Gold"></button><button type="button" style="--h:#fff1dc" data-hue="#fff1dc" aria-label="White" title="White"></button><label title="Any colour"><input type="color" id="hue" value="#b7ff3c" aria-label="Any other colour"></label></div></div>
+  <p class="go"><a class="btn" href="#work">See my work</a><a class="lnk" href="/short/">Short version</a><button type="button" class="lnk" id="write">Put your name here</button></p></div>
 </section>
 
 <section class="p lit" id="about" data-len="2.4" aria-label="About">
