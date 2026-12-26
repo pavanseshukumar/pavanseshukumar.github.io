@@ -37,6 +37,8 @@ Then open http://localhost:8000.
 
 ## Put it online
 
+If you change `page.js`, `letters.js` or `blocks.js`, also change its `?v=` in `index.html`. Browsers keep scripts for ten minutes, and a new stamp makes them fetch the new one.
+
 Push to `main`. The workflow in `.github/workflows/deploy.yml` copies `public/` to the `gh-pages` branch, which GitHub Pages serves.
 
 The earlier Next.js version of this site is in the git history, up to 25 December 2026.
